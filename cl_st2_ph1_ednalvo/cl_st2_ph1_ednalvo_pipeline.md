@@ -85,19 +85,50 @@ python anote_composicoes.py \
 
 ### Production mode on an EC2 instance
 
-From the phase directory on EC2, install dependencies in the active Python environment, provision the corpus and credentials securely, and use durable storage for outputs and logs. Adjust workers to provider limits; concurrent requests may incur substantial costs. This direct launch does not stop the instance automatically:
+From the phase directory on EC2, install dependencies in the active Python environment, provision the corpus and credentials securely, and use durable EBS storage for outputs, manifests and logs. Confirm no other important work is running on the instance. Configure an SNS topic and subscription, the instance role's narrowly scoped SNS publish and EC2 stop permissions, AWS CLI, curl and IMDSv2 access. Use an instance role rather than credentials in the command. Test the launcher with `--dry-run` first; it does not execute the command or contact AWS. Adjust workers to provider limits; concurrent requests may incur substantial costs.
+
+The launcher automatically reads `run_python_ec2.conf` beside the script when present. Edit its commented examples to set `conda_env` and `conda_sh` together, `sns_topic_arn`, optional `sns_region`, `stop_on_failure` (`true` or `false`), or `validate`. Each non-comment line is a literal `key=value`; no quotes, shell expansion or inline comments are interpreted. Relative `conda_sh` and `validate` paths are relative to the configuration file; command-line paths remain relative to the working directory. Do not put credentials in the file. The default configuration leaves all settings unset, uses the active environment and stops on failure. Use `--config PATH` for another file, or `--no-config` to disable loading; an absent default is allowed but an explicitly requested missing file or invalid configuration fails before running or stopping. Command-line options override file settings; `--stop-on-failure` overrides `stop_on_failure=false`.
+
+Start the existing Tmuxinator configuration from its directory:
 
 ```shell
-nohup python -u anote_composicoes.py \
+cd env
+tmuxinator start -p .tmuxinator.yml
+```
+
+Before starting, review `env/.tmuxinator.yml`: it switches to `main` and pulls, activates `my_env`, and creates and pushes the fixed branch `feature/ec2_job_1`. Set the environment and a unique branch name for the run, ensure the working tree is safe to switch, and verify the pull and branch creation succeeded. The configuration's `root: ../` is intended to place the session in the phase directory; verify with `pwd` and `git branch --show-current` in the workspace pane. Configure `sns_topic_arn` in `run_python_ec2.conf`, ensure the provider API key is available in the pane, and check that the corpus and dependencies are present on EC2.
+
+Run **one** of the following commands in the workspace pane. Both use the adjacent launcher configuration file. With the annotation wrapper:
+
+```shell
+bash run_python_ec2.sh -- \
+  python -u run_checked_annotation.py --manifest-dir corpus/03_composicoes_anotadas_gpt --require-full -- \
   --input-dir corpus/01_composicoes \
   --output-dir corpus/03_composicoes_anotadas_gpt \
   --model gpt-6.2-sol \
   --prompt gelc_llm_taggers/llm_tagging_prompt.md \
   --tagset gelc_llm_taggers/tagset_ptbr.md \
-  --workers 10 > annotation_ec2.log 2>&1 &
+  --workers 10 > annotation_ec2.log 2>&1
 ```
 
-Monitor `annotation_ec2.log` and the run manifest, and inspect failures before resuming the same command. A successful process does not establish that annotations preserve the input or are linguistically correct. `--request-delay-seconds` applies only with one worker. The inherited `run_python_ec2.sh` is machine-specific and attempts to stop the instance on exit, including failure; it is not used above.
+Alternatively, run annotation directly without the wrapper:
+
+```shell
+bash run_python_ec2.sh -- \
+  python -u anote_composicoes.py \
+  --input-dir corpus/01_composicoes \
+  --output-dir corpus/03_composicoes_anotadas_gpt \
+  --model gpt-6.2-sol \
+  --prompt gelc_llm_taggers/llm_tagging_prompt.md \
+  --tagset gelc_llm_taggers/tagset_ptbr.md \
+  --workers 10 > annotation_ec2.log 2>&1
+```
+
+Detach with `Ctrl-b`, then `d`; reconnect with `tmux attach -t gelc`. In another pane, monitor with `tail -f annotation_ec2.log`. The session survives an SSH disconnect, but not an instance stop or reboot. The log redirection truncates the launcher log on each launch; archive it or choose a new log name before resuming.
+
+The reusable launcher accepts any command after `--`; `bash run_python_ec2.sh --help` describes optional Conda activation and other settings. It attempts SNS notification before requesting a stop on success **or failure**; notification failure does not prevent stopping. Add `--no-stop-on-failure` before `--` to leave the instance running after a failure (charges continue). Without an SNS topic configured in the file or on the command line no notification is sent. Invalid launcher arguments and dry runs do not stop the instance. Notification or stop requests can fail; inspect logs and verify the actual EC2 state independently. Abrupt machine failure or `SIGKILL` cannot be trapped. Stopping loses instance-store data; EBS persists and continues to incur charges.
+
+The annotation wrapper creates a unique manifest for the current run and requires all discovered files to be accounted for without failures; it does not verify the expected corpus size or annotation quality. Without the wrapper, the launcher relies on the annotation program's exit status; inspect its run manifest yourself. In either case, existing nonempty outputs are skipped without checking their configuration. Resume only with the same input, model, prompt and tagset. Monitor `annotation_ec2.log` and the run manifest, and inspect failures before resuming. Completion does not establish text preservation or linguistic correctness. `--request-delay-seconds` applies only with one worker.
 
 ## 3. Compute the Normed Document Feature Matrix
 

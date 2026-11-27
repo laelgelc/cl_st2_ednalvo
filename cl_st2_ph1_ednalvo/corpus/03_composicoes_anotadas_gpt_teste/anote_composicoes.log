@@ -1,0 +1,23 @@
+[2026-11-27 17:15:44] INFO  Starting anote_composicoes.py run_id=20261127T201544Z_2c7efc9e
+[2026-11-27 17:15:44] INFO  Input dir: corpus/01_composicoes
+[2026-11-27 17:15:44] INFO  Output dir: corpus/03_composicoes_anotadas_gpt_teste
+[2026-11-27 17:15:44] INFO  Prompt: gelc_llm_taggers/llm_tagging_prompt.md
+[2026-11-27 17:15:44] INFO  Tagset: gelc_llm_taggers/tagset_ptbr.md
+[2026-11-27 17:15:44] INFO  Model: gpt-6.2-sol
+[2026-11-27 17:15:44] INFO  Discovered 3806 supported input files recursively; planned 5.
+[2026-11-27 17:15:45] INFO  Processing file: doc_0a1ebc8f6a399db30db80f2157d721745cc7945f4f24546a0240607cdc13d5b5.txt
+[2026-11-27 17:16:45] INFO  HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+[2026-11-27 17:16:45] INFO  SUCCESS doc_0a1ebc8f6a399db30db80f2157d721745cc7945f4f24546a0240607cdc13d5b5.txt -> doc_0a1ebc8f6a399db30db80f2157d721745cc7945f4f24546a0240607cdc13d5b5.txt
+[2026-11-27 17:16:45] INFO  Processing file: doc_0a2e305841875da7dcb8945fcae7c82a593be4e5adefcca938b4134b91004c70.txt
+[2026-11-27 17:17:34] INFO  HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+[2026-11-27 17:17:34] INFO  SUCCESS doc_0a2e305841875da7dcb8945fcae7c82a593be4e5adefcca938b4134b91004c70.txt -> doc_0a2e305841875da7dcb8945fcae7c82a593be4e5adefcca938b4134b91004c70.txt
+[2026-11-27 17:17:34] INFO  Processing file: doc_0a5ece1d8b347acf42895393360146e53da7b77adfddcd0ff716dd9becbe1d20.txt
+[2026-11-27 17:18:25] INFO  HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+[2026-11-27 17:18:25] INFO  SUCCESS doc_0a5ece1d8b347acf42895393360146e53da7b77adfddcd0ff716dd9becbe1d20.txt -> doc_0a5ece1d8b347acf42895393360146e53da7b77adfddcd0ff716dd9becbe1d20.txt
+[2026-11-27 17:18:25] INFO  Processing file: doc_0a6be4446ffb5cd85d41aa4a1ca738ade124c46e08c04c0807e359f7fdd25042.txt
+[2026-11-27 17:19:10] INFO  HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+[2026-11-27 17:19:10] INFO  SUCCESS doc_0a6be4446ffb5cd85d41aa4a1ca738ade124c46e08c04c0807e359f7fdd25042.txt -> doc_0a6be4446ffb5cd85d41aa4a1ca738ade124c46e08c04c0807e359f7fdd25042.txt
+[2026-11-27 17:19:10] INFO  Processing file: doc_0a06c07a8fe8f5dfc01772f0f37d481653532e4f3058efdd26e6f7c248841450.txt
+[2026-11-27 17:19:55] INFO  HTTP Request: POST https://api.openai.com/v1/responses "HTTP/1.1 200 OK"
+[2026-11-27 17:19:55] INFO  SUCCESS doc_0a06c07a8fe8f5dfc01772f0f37d481653532e4f3058efdd26e6f7c248841450.txt -> doc_0a06c07a8fe8f5dfc01772f0f37d481653532e4f3058efdd26e6f7c248841450.txt
+[2026-11-27 17:19:55] INFO  Finished run_id=20261127T201544Z_2c7efc9e succeeded=5 failed=0 skipped_existing=0

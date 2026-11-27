@@ -1,0 +1,359 @@
+{
+  "run_id": "20261127T201544Z_2c7efc9e",
+  "programme": "anote_composicoes.py",
+  "programme_version": "v1",
+  "start_time": "2026-11-27T20:15:44Z",
+  "end_time": "2026-11-27T20:19:55Z",
+  "paths": {
+    "input_dir": "corpus/01_composicoes",
+    "output_dir": "corpus/03_composicoes_anotadas_gpt_teste",
+    "prompt": "gelc_llm_taggers/llm_tagging_prompt.md",
+    "tagset": "gelc_llm_taggers/tagset_ptbr.md",
+    "env_file": "env/.env",
+    "log_file": "corpus/03_composicoes_anotadas_gpt_teste/anote_composicoes.log",
+    "manifest_file": "corpus/03_composicoes_anotadas_gpt_teste/anote_composicoes_manifest.json",
+    "timestamped_manifest_file": "corpus/03_composicoes_anotadas_gpt_teste/anote_composicoes_manifest_20261127T201544Z_2c7efc9e.json"
+  },
+  "environment": {
+    "env_file": "env/.env",
+    "env_file_found": true,
+    "model_family": "openai",
+    "openai_api_key_available": true,
+    "gemini_api_key_available": true,
+    "api_keys_logged": false
+  },
+  "model_configuration": {
+    "model": "gpt-6.2-sol",
+    "model_family": "openai",
+    "temperature": 0.0,
+    "temperature_unsupported_models_known_this_run": [
+      "gpt-5.6-sol",
+      "gpt-6.2-sol"
+    ]
+  },
+  "prompt": {
+    "file": "gelc_llm_taggers/llm_tagging_prompt.md",
+    "sha256": "31e5adf6fbc298e4e3e8c7c5572c4ec9584f8bf2720787c05c3cb6a1606f6b0e",
+    "characters": 301
+  },
+  "tagset": {
+    "file": "gelc_llm_taggers/tagset_ptbr.md",
+    "sha256": "a18544ec52581d3e5c55bf287a51fca1c60a646562afe635d4fbcfb406cdaca4",
+    "characters": 31193
+  },
+  "processing": {
+    "test_mode": true,
+    "test_limit": 5,
+    "start_filename": null,
+    "reprocess": false,
+    "workers": 1,
+    "max_retries": 2,
+    "retry_backoff_seconds": 5.0,
+    "request_delay_seconds": 0.0,
+    "order": "recursive_natural_relative_path_order",
+    "supported_input_suffixes": [
+      ".markdown",
+      ".md",
+      ".txt"
+    ],
+    "markdown_input_policy": "extract_contents_under_level_2_heading_Redacao",
+    "text_input_policy": "use_entire_file",
+    "output_layout": "mirrors_input_directory_structure",
+    "output_filename_policy": "same_input_stem_with_txt_suffix"
+  },
+  "counts": {
+    "files_discovered": 3806,
+    "files_planned": 5,
+    "submitted_to_llm": 5,
+    "succeeded": 5,
+    "failed": 0,
+    "skipped_existing": 0
+  },
+  "items": [
+    {
+      "input_filename": "doc_0a1ebc8f6a399db30db80f2157d721745cc7945f4f24546a0240607cdc13d5b5.txt",
+      "input_file": "corpus/01_composicoes/doc_0a1ebc8f6a399db30db80f2157d721745cc7945f4f24546a0240607cdc13d5b5.txt",
+      "relative_input_file": "doc_0a1ebc8f6a399db30db80f2157d721745cc7945f4f24546a0240607cdc13d5b5.txt",
+      "input_suffix": ".txt",
+      "output_file": "corpus/03_composicoes_anotadas_gpt_teste/doc_0a1ebc8f6a399db30db80f2157d721745cc7945f4f24546a0240607cdc13d5b5.txt",
+      "model": "gpt-6.2-sol",
+      "model_family": "openai",
+      "prompt_file": "gelc_llm_taggers/llm_tagging_prompt.md",
+      "prompt_sha256": "31e5adf6fbc298e4e3e8c7c5572c4ec9584f8bf2720787c05c3cb6a1606f6b0e",
+      "tagset_file": "gelc_llm_taggers/tagset_ptbr.md",
+      "tagset_sha256": "a18544ec52581d3e5c55bf287a51fca1c60a646562afe635d4fbcfb406cdaca4",
+      "environment": {
+        "env_file": "env/.env",
+        "env_file_found": true,
+        "model_family": "openai",
+        "openai_api_key_available": true,
+        "gemini_api_key_available": true,
+        "api_keys_logged": false
+      },
+      "status": "success",
+      "submitted_to_llm": true,
+      "temperature": 0.0,
+      "temperature_sent_to_api": false,
+      "input_sha256": "d394c4d0a6e4e70687bead00455e900b49e4edd0f2a7cd99320f243468d4e3da",
+      "output_sha256": "64266f2919c79b3aad552f1fc33e9da5c612042cb27834249522993820cb32c5",
+      "request_sha256": "c1a5da35a0367154f64988d283366858f1a44ee9179b32d24b18b3cda02901c8",
+      "api_metadata": {
+        "id": "resp_042685b7169d5c89006b09e4f30a2887d299c9e5343e680703",
+        "model": "gpt-6.2-sol",
+        "created_at": 1795810547.0,
+        "status": "completed",
+        "usage": {
+          "input_tokens": 9046,
+          "input_tokens_details": {
+            "cache_write_tokens": 9043,
+            "cached_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 9043
+            }
+          },
+          "output_tokens": 5109,
+          "output_tokens_details": {
+            "reasoning_tokens": 306
+          },
+          "total_tokens": 14155
+        }
+      },
+      "started_at": "2026-11-27T20:15:45Z",
+      "ended_at": "2026-11-27T20:16:45Z",
+      "duration_seconds": 59.372,
+      "error": null,
+      "submitted_text_characters": 2289,
+      "input_extraction_policy": "full_text_file",
+      "response_characters": 9124
+    },
+    {
+      "input_filename": "doc_0a2e305841875da7dcb8945fcae7c82a593be4e5adefcca938b4134b91004c70.txt",
+      "input_file": "corpus/01_composicoes/doc_0a2e305841875da7dcb8945fcae7c82a593be4e5adefcca938b4134b91004c70.txt",
+      "relative_input_file": "doc_0a2e305841875da7dcb8945fcae7c82a593be4e5adefcca938b4134b91004c70.txt",
+      "input_suffix": ".txt",
+      "output_file": "corpus/03_composicoes_anotadas_gpt_teste/doc_0a2e305841875da7dcb8945fcae7c82a593be4e5adefcca938b4134b91004c70.txt",
+      "model": "gpt-6.2-sol",
+      "model_family": "openai",
+      "prompt_file": "gelc_llm_taggers/llm_tagging_prompt.md",
+      "prompt_sha256": "31e5adf6fbc298e4e3e8c7c5572c4ec9584f8bf2720787c05c3cb6a1606f6b0e",
+      "tagset_file": "gelc_llm_taggers/tagset_ptbr.md",
+      "tagset_sha256": "a18544ec52581d3e5c55bf287a51fca1c60a646562afe635d4fbcfb406cdaca4",
+      "environment": {
+        "env_file": "env/.env",
+        "env_file_found": true,
+        "model_family": "openai",
+        "openai_api_key_available": true,
+        "gemini_api_key_available": true,
+        "api_keys_logged": false
+      },
+      "status": "success",
+      "submitted_to_llm": true,
+      "temperature": 0.0,
+      "temperature_sent_to_api": false,
+      "input_sha256": "facc0d518f7f271cac3c65c811e1b7a9641461205a6b7961158f5c370dccc45a",
+      "output_sha256": "f699a5a39dfe2855cf2a771b56639f8f92acebe192d874d7b5df96f978fa3ff5",
+      "request_sha256": "af8be3e09bd8d6caeb3e341f68a8abab0a1318fad2a5ae5ead92dab6cc1d666d",
+      "api_metadata": {
+        "id": "resp_0cca2a96c030ec7d006b09e52d3ee887d2968f293a96ae87da",
+        "model": "gpt-6.2-sol",
+        "created_at": 1795810605.0,
+        "status": "completed",
+        "usage": {
+          "input_tokens": 8787,
+          "input_tokens_details": {
+            "cache_write_tokens": 8784,
+            "cached_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 8784
+            }
+          },
+          "output_tokens": 3478,
+          "output_tokens_details": {
+            "reasoning_tokens": 1247
+          },
+          "total_tokens": 12265
+        }
+      },
+      "started_at": "2026-11-27T20:16:45Z",
+      "ended_at": "2026-11-27T20:17:34Z",
+      "duration_seconds": 49.615,
+      "error": null,
+      "submitted_text_characters": 1194,
+      "input_extraction_policy": "full_text_file",
+      "response_characters": 4289
+    },
+    {
+      "input_filename": "doc_0a5ece1d8b347acf42895393360146e53da7b77adfddcd0ff716dd9becbe1d20.txt",
+      "input_file": "corpus/01_composicoes/doc_0a5ece1d8b347acf42895393360146e53da7b77adfddcd0ff716dd9becbe1d20.txt",
+      "relative_input_file": "doc_0a5ece1d8b347acf42895393360146e53da7b77adfddcd0ff716dd9becbe1d20.txt",
+      "input_suffix": ".txt",
+      "output_file": "corpus/03_composicoes_anotadas_gpt_teste/doc_0a5ece1d8b347acf42895393360146e53da7b77adfddcd0ff716dd9becbe1d20.txt",
+      "model": "gpt-6.2-sol",
+      "model_family": "openai",
+      "prompt_file": "gelc_llm_taggers/llm_tagging_prompt.md",
+      "prompt_sha256": "31e5adf6fbc298e4e3e8c7c5572c4ec9584f8bf2720787c05c3cb6a1606f6b0e",
+      "tagset_file": "gelc_llm_taggers/tagset_ptbr.md",
+      "tagset_sha256": "a18544ec52581d3e5c55bf287a51fca1c60a646562afe635d4fbcfb406cdaca4",
+      "environment": {
+        "env_file": "env/.env",
+        "env_file_found": true,
+        "model_family": "openai",
+        "openai_api_key_available": true,
+        "gemini_api_key_available": true,
+        "api_keys_logged": false
+      },
+      "status": "success",
+      "submitted_to_llm": true,
+      "temperature": 0.0,
+      "temperature_sent_to_api": false,
+      "input_sha256": "7639fd1e0d1587abbc12cc59292d9a52464d2718cf468f6bc0306913595f3c49",
+      "output_sha256": "a5eba369ad4b39e597534ba3f35efd986fc60d7d10f85a125315c71966c97952",
+      "request_sha256": "dd23f80c28fefe658b985e234769676ec61530cb02c5a7645a649a977fa4fae4",
+      "api_metadata": {
+        "id": "resp_015bcb9b6b9e8f55006b09e55ee46087d29d57e5631b6ce50a",
+        "model": "gpt-6.2-sol",
+        "created_at": 1795810655.0,
+        "status": "completed",
+        "usage": {
+          "input_tokens": 8956,
+          "input_tokens_details": {
+            "cache_write_tokens": 8953,
+            "cached_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 8953
+            }
+          },
+          "output_tokens": 4416,
+          "output_tokens_details": {
+            "reasoning_tokens": 478
+          },
+          "total_tokens": 13372
+        }
+      },
+      "started_at": "2026-11-27T20:17:34Z",
+      "ended_at": "2026-11-27T20:18:25Z",
+      "duration_seconds": 50.366,
+      "error": null,
+      "submitted_text_characters": 2130,
+      "input_extraction_policy": "full_text_file",
+      "response_characters": 7685
+    },
+    {
+      "input_filename": "doc_0a6be4446ffb5cd85d41aa4a1ca738ade124c46e08c04c0807e359f7fdd25042.txt",
+      "input_file": "corpus/01_composicoes/doc_0a6be4446ffb5cd85d41aa4a1ca738ade124c46e08c04c0807e359f7fdd25042.txt",
+      "relative_input_file": "doc_0a6be4446ffb5cd85d41aa4a1ca738ade124c46e08c04c0807e359f7fdd25042.txt",
+      "input_suffix": ".txt",
+      "output_file": "corpus/03_composicoes_anotadas_gpt_teste/doc_0a6be4446ffb5cd85d41aa4a1ca738ade124c46e08c04c0807e359f7fdd25042.txt",
+      "model": "gpt-6.2-sol",
+      "model_family": "openai",
+      "prompt_file": "gelc_llm_taggers/llm_tagging_prompt.md",
+      "prompt_sha256": "31e5adf6fbc298e4e3e8c7c5572c4ec9584f8bf2720787c05c3cb6a1606f6b0e",
+      "tagset_file": "gelc_llm_taggers/tagset_ptbr.md",
+      "tagset_sha256": "a18544ec52581d3e5c55bf287a51fca1c60a646562afe635d4fbcfb406cdaca4",
+      "environment": {
+        "env_file": "env/.env",
+        "env_file_found": true,
+        "model_family": "openai",
+        "openai_api_key_available": true,
+        "gemini_api_key_available": true,
+        "api_keys_logged": false
+      },
+      "status": "success",
+      "submitted_to_llm": true,
+      "temperature": 0.0,
+      "temperature_sent_to_api": false,
+      "input_sha256": "469ce4fd56f9c1be9fc4c5a851817631b8eaffe5988f3614d752586c36785efc",
+      "output_sha256": "770bc0788f8257ac59433f08d73b4bf42a1e307e8bfe56b71ab41484083eb1a9",
+      "request_sha256": "aa1873028571d113252aa058d5a07de8e9407f105e7a07702792565333269b9a",
+      "api_metadata": {
+        "id": "resp_00a1ebb28bf66ef4006b09e5916c9487d28e2ec33189bb9d30",
+        "model": "gpt-6.2-sol",
+        "created_at": 1795810705.0,
+        "status": "completed",
+        "usage": {
+          "input_tokens": 8906,
+          "input_tokens_details": {
+            "cache_write_tokens": 8903,
+            "cached_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 8903
+            }
+          },
+          "output_tokens": 3981,
+          "output_tokens_details": {
+            "reasoning_tokens": 51
+          },
+          "total_tokens": 12887
+        }
+      },
+      "started_at": "2026-11-27T20:18:25Z",
+      "ended_at": "2026-11-27T20:19:10Z",
+      "duration_seconds": 45.698,
+      "error": null,
+      "submitted_text_characters": 1723,
+      "input_extraction_policy": "full_text_file",
+      "response_characters": 7362
+    },
+    {
+      "input_filename": "doc_0a06c07a8fe8f5dfc01772f0f37d481653532e4f3058efdd26e6f7c248841450.txt",
+      "input_file": "corpus/01_composicoes/doc_0a06c07a8fe8f5dfc01772f0f37d481653532e4f3058efdd26e6f7c248841450.txt",
+      "relative_input_file": "doc_0a06c07a8fe8f5dfc01772f0f37d481653532e4f3058efdd26e6f7c248841450.txt",
+      "input_suffix": ".txt",
+      "output_file": "corpus/03_composicoes_anotadas_gpt_teste/doc_0a06c07a8fe8f5dfc01772f0f37d481653532e4f3058efdd26e6f7c248841450.txt",
+      "model": "gpt-6.2-sol",
+      "model_family": "openai",
+      "prompt_file": "gelc_llm_taggers/llm_tagging_prompt.md",
+      "prompt_sha256": "31e5adf6fbc298e4e3e8c7c5572c4ec9584f8bf2720787c05c3cb6a1606f6b0e",
+      "tagset_file": "gelc_llm_taggers/tagset_ptbr.md",
+      "tagset_sha256": "a18544ec52581d3e5c55bf287a51fca1c60a646562afe635d4fbcfb406cdaca4",
+      "environment": {
+        "env_file": "env/.env",
+        "env_file_found": true,
+        "model_family": "openai",
+        "openai_api_key_available": true,
+        "gemini_api_key_available": true,
+        "api_keys_logged": false
+      },
+      "status": "success",
+      "submitted_to_llm": true,
+      "temperature": 0.0,
+      "temperature_sent_to_api": false,
+      "input_sha256": "fb6f6f3ea60bf9010f47d0adf05495633cbe0fe2cfc296bc0491c68d58e95d68",
+      "output_sha256": "4ce27c14ed679a9b7449dbedc71d1efed8ea2a4daf50e057e280237557565056",
+      "request_sha256": "7a540efd0ef6523522dc5f94b63d0b2f6efe90fe562d3e8b97759e7ccb4bf2ed",
+      "api_metadata": {
+        "id": "resp_0f31779cb2e8b989006b09e5bef6a887d28e44dab2e15b0700",
+        "model": "gpt-6.2-sol",
+        "created_at": 1795810751.0,
+        "status": "completed",
+        "usage": {
+          "input_tokens": 8815,
+          "input_tokens_details": {
+            "cache_write_tokens": 8812,
+            "cached_tokens": 0,
+            "cache_write_tokens_details": {
+              "ttl_12h_tokens": 0,
+              "ttl_30m_tokens": 8812
+            }
+          },
+          "output_tokens": 3535,
+          "output_tokens_details": {
+            "reasoning_tokens": 851
+          },
+          "total_tokens": 12350
+        }
+      },
+      "started_at": "2026-11-27T20:19:10Z",
+      "ended_at": "2026-11-27T20:19:55Z",
+      "duration_seconds": 44.937,
+      "error": null,
+      "submitted_text_characters": 1435,
+      "input_extraction_policy": "full_text_file",
+      "response_characters": 5329
+    }
+  ]
+}

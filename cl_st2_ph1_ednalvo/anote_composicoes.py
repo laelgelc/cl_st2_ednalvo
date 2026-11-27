@@ -46,11 +46,11 @@ becomes:
 Model routing:
 
 - Models whose name starts with "gemini-" use the Gemini API.
-- Other models, including "gpt-5.6-sol", use the OpenAI API.
+- Other models, including "gpt-6.2-sol", use the OpenAI API.
 
 Important:
 
-- The OpenAI model "gpt-5.6-sol" does not support the temperature argument, so
+- The OpenAI model "gpt-6.2-sol" does not use the temperature argument, so
   this programme never sends temperature for that model.
 - If another OpenAI model rejects temperature, the programme retries without it
   and remembers that model as temperature-unsupported for the current run.
@@ -66,7 +66,7 @@ Example:
     python anote_composicoes.py \\
       --input-dir corpus/01_composicoes \\
       --output-dir corpus/03_composicoes_anotadas \\
-      --model gpt-5.6-sol \\
+      --model gpt-6.2-sol \\
       --prompt gelc_llm_taggers/llm_tagging_prompt.md \\
       --tagset gelc_llm_taggers/tagset_ptbr.md \\
       --test-mode
@@ -79,9 +79,11 @@ import concurrent.futures
 import hashlib
 import json
 import logging
+import math
 import os
 import re
 import sys
+import tempfile
 import threading
 import time
 import traceback
@@ -99,7 +101,7 @@ SUPPORTED_INPUT_SUFFIXES = {".txt", ".md", ".markdown"}
 MARKDOWN_COMPOSITION_HEADING = "Redação"
 
 DEFAULT_ENV_FILE = "env/.env"
-DEFAULT_MODEL = "gpt-5.6-sol"
+DEFAULT_MODEL = "gpt-6.2-sol"
 DEFAULT_TEMPERATURE = 0.0
 DEFAULT_TEST_MODE = False
 DEFAULT_TEST_LIMIT = 5
@@ -112,7 +114,7 @@ OPENAI_MODEL_PREFIXES = ("gpt-", "o")
 GEMINI_MODEL_PREFIXES = ("gemini-",)
 
 # Explicitly known unsupported model.
-TEMPERATURE_UNSUPPORTED_MODELS: set[str] = {"gpt-5.6-sol"}
+TEMPERATURE_UNSUPPORTED_MODELS: set[str] = {"gpt-5.6-sol", "gpt-6.2-sol"}
 TEMPERATURE_SUPPORT_LOCK = threading.Lock()
 
 
@@ -189,15 +191,22 @@ def read_text_file(path: Path) -> str:
 
 
 def write_text_file(path: Path, text: str) -> None:
-    """Write a UTF-8 text file, creating parent directories."""
+    """Atomically replace a UTF-8 text file in its destination directory."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(text.rstrip() + "\n", encoding="utf-8")
+    temporary_path = None
+    try:
+        with tempfile.NamedTemporaryFile(mode="w", encoding="utf-8", dir=path.parent, delete=False) as stream:
+            temporary_path = Path(stream.name)
+            stream.write(text.rstrip() + "\n")
+        os.replace(temporary_path, path)
+    finally:
+        if temporary_path is not None:
+            temporary_path.unlink(missing_ok=True)
 
 
 def write_json_file(path: Path, data: dict[str, Any]) -> None:
     """Write a JSON file, creating parent directories."""
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    write_text_file(path, json.dumps(data, ensure_ascii=False, indent=2))
 
 
 def sha256_text(text: str) -> str:
@@ -267,7 +276,7 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
     parser.add_argument("--input-dir", required=True, type=Path)
     parser.add_argument("--output-dir", required=True, type=Path)
-    parser.add_argument("--model", required=True, default=DEFAULT_MODEL)
+    parser.add_argument("--model", default=DEFAULT_MODEL)
     parser.add_argument("--prompt", required=True, type=Path)
     parser.add_argument("--tagset", required=True, type=Path)
     parser.add_argument("--env-file", default=DEFAULT_ENV_FILE, type=Path)
@@ -378,7 +387,7 @@ def validate_config(config: Config) -> None:
     if not config.model:
         raise ConfigurationError("--model must not be blank.")
 
-    if config.temperature is not None and config.temperature < 0:
+    if config.temperature is not None and (not math.isfinite(config.temperature) or config.temperature < 0):
         raise ConfigurationError("--temperature must be greater than or equal to 0.")
 
     if config.test_limit <= 0:
@@ -390,10 +399,10 @@ def validate_config(config: Config) -> None:
     if config.max_retries < 0:
         raise ConfigurationError("--max-retries must be zero or positive.")
 
-    if config.retry_backoff_seconds < 0:
+    if not math.isfinite(config.retry_backoff_seconds) or config.retry_backoff_seconds < 0:
         raise ConfigurationError("--retry-backoff-seconds must be zero or positive.")
 
-    if config.request_delay_seconds < 0:
+    if not math.isfinite(config.request_delay_seconds) or config.request_delay_seconds < 0:
         raise ConfigurationError("--request-delay-seconds must be zero or positive.")
 
     if config.start_filename is not None and not config.start_filename.strip():
@@ -403,6 +412,21 @@ def validate_config(config: Config) -> None:
         raise ConfigurationError(
             f"Input directory does not exist: {relpath(config.input_dir, config.script_dir)}"
         )
+
+    input_dir = config.input_dir.resolve()
+    output_dir = config.output_dir.resolve()
+    if input_dir == output_dir or input_dir in output_dir.parents or output_dir in input_dir.parents:
+        raise ConfigurationError("Input and output directories must not overlap.")
+
+    auxiliary_paths = [config.log_file, config.manifest_file, config.timestamped_manifest_file]
+    resolved_auxiliary = [path.resolve() for path in auxiliary_paths]
+    if len(set(resolved_auxiliary)) != len(resolved_auxiliary):
+        raise ConfigurationError("Log and manifest paths must be distinct.")
+    for path in resolved_auxiliary:
+        if path == input_dir or input_dir in path.parents:
+            raise ConfigurationError("Log and manifest files must not be inside the input directory.")
+        if path in {config.prompt.resolve(), config.tagset.resolve(), config.env_file.resolve()}:
+            raise ConfigurationError("Log and manifest files must not overwrite configuration files.")
 
     if not config.prompt.exists() or not config.prompt.is_file():
         raise ConfigurationError(
@@ -539,12 +563,25 @@ def discover_input_files(config: Config) -> list[Path]:
             f"No supported input files found in: {relpath(config.input_dir, config.script_dir)}"
         )
 
+    destinations: dict[Path, Path] = {}
+    for path in files:
+        destination = output_path_for_input(config, path).resolve()
+        if config.output_dir.resolve() not in destination.parents:
+            raise ConfigurationError(f"Output resolves outside the output directory: {destination}")
+        if destination in destinations:
+            raise ConfigurationError(f"Input files map to the same output: {destinations[destination]} and {path}")
+        if destination in {config.log_file.resolve(), config.manifest_file.resolve(), config.timestamped_manifest_file.resolve(), config.prompt.resolve(), config.tagset.resolve(), config.env_file.resolve()}:
+            raise ConfigurationError(f"Output conflicts with a configuration or run file: {destination}")
+        destinations[destination] = path
+
     if config.start_filename:
         filenames = [path.name for path in files]
         if config.start_filename not in filenames:
             raise ConfigurationError(
                 f"--start-filename not found in input tree: {config.start_filename}"
             )
+        if filenames.count(config.start_filename) > 1:
+            raise ConfigurationError(f"--start-filename is ambiguous: {config.start_filename}")
         files = files[filenames.index(config.start_filename) :]
 
     if config.test_mode:
@@ -720,7 +757,9 @@ def call_openai_with_retries(
 
             try:
                 response = client.responses.create(**kwargs)
-            except TypeError:
+            except TypeError as exc:
+                if "temperature" not in kwargs or "temperature" not in str(exc):
+                    raise
                 kwargs.pop("temperature", None)
                 temperature_sent = False
                 with TEMPERATURE_SUPPORT_LOCK:
@@ -745,6 +784,9 @@ def call_openai_with_retries(
                 else:
                     raise
 
+            status = getattr(response, "status", None)
+            if status is not None and status != "completed":
+                raise ValueError(f"OpenAI response status is {status}.")
             response_text = extract_openai_response_text(response)
             if not response_text.strip():
                 raise ValueError("OpenAI response contains no usable text.")
@@ -888,7 +930,8 @@ def process_one_file(
     try:
         if output_file.exists() and not config.reprocess:
             existing_text = read_text_file(output_file)
-            item.update(
+            if existing_text.strip():
+                item.update(
                 {
                     "status": "skipped_existing",
                     "submitted_to_llm": False,
@@ -897,12 +940,12 @@ def process_one_file(
                     "duration_seconds": round(time.monotonic() - start_monotonic, 3),
                 }
             )
-            logging.info(
+                logging.info(
                 "SKIPPED_EXISTING %s -> %s",
                 relpath(input_file, config.input_dir),
                 relpath(output_file, config.output_dir),
             )
-            return item
+                return item
 
         input_text = read_composition_text(input_file)
         if not input_text.strip():
@@ -937,7 +980,7 @@ def process_one_file(
                 "status": "success",
                 "submitted_to_llm": True,
                 "temperature_sent_to_api": temperature_sent,
-                "output_sha256": sha256_text(response_text),
+                "output_sha256": sha256_text(response_text.rstrip() + "\n"),
                 "api_metadata": api_metadata,
                 "ended_at": utc_now_iso(),
                 "duration_seconds": round(time.monotonic() - start_monotonic, 3),
@@ -1062,8 +1105,15 @@ def main() -> int:
     args = build_arg_parser().parse_args()
     config = make_config(args)
 
-    setup_logging(config)
     run_start = utc_now_iso()
+
+    try:
+        validate_config(config)
+        planned_files = discover_input_files(config)
+        setup_logging(config)
+    except Exception as exc:
+        print(f"Fatal error: {exc}", file=sys.stderr)
+        return 1
 
     logging.info("Starting %s run_id=%s", PROGRAMME_NAME, config.run_id)
     logging.info("Input dir: %s", relpath(config.input_dir, config.script_dir))
@@ -1073,7 +1123,6 @@ def main() -> int:
     logging.info("Model: %s", config.model)
 
     try:
-        validate_config(config)
         environment_metadata = validate_environment_for_model(config)
 
         prompt_text = load_required_text(config.prompt, "Prompt")
@@ -1088,7 +1137,6 @@ def main() -> int:
         ]
         discovered_count = len(all_discoverable_files)
 
-        planned_files = discover_input_files(config)
         logging.info(
             "Discovered %s supported input files recursively; planned %s.",
             discovered_count,

@@ -35,27 +35,35 @@ The compiler inventories the sources afresh using the inventory functions and ap
 
 The review notes say to exclude `45187 (0427-003).txt` as a technical duplicate of `39612 (0486-029).txt`, but their inventory SHA-256 hashes differ. Retain the reviewed exclusion while recording the discrepancy for further review; do not describe the files as byte-identical. Keep the mapping from opaque IDs to source paths and candidate identifiers restricted, along with identifying manifests. Opaque IDs do not remove personal information from the texts; confirm permissions and privacy safeguards before sharing or downstream processing.
 
-The downstream commands below are inherited examples, not yet validated for this corpus.
+The commands after annotation are inherited examples, not yet validated for this corpus.
 
 ## 2. Tag compositions with the GELC LLM Tagger
 
+Run from the phase directory. Install the SDK for the provider: `python -m pip install openai` for GPT or `python -m pip install google-genai` for Gemini. Set `OPENAI_API_KEY` or `GEMINI_API_KEY` securely in the environment (or in the untracked `env/.env` file); never put credentials in commands, logs or the repository. Confirm permissions to send the texts to the selected provider first. The default model is `gpt-6.2-sol`, for which temperature is not sent. Gemini remains available using `--model gemini-4-neon`; verify its availability and settings before use.
+
+Each run writes annotations, an append-only log and latest and timestamped JSON run manifests in its output directory. Successful nonempty outputs are skipped on subsequent runs; this does not check whether inputs, model, prompt or tagset changed. Use a fresh directory for a different configuration or `--reprocess` to overwrite deliberately. Do not run simultaneous jobs against the same output directory. These files and logs may contain sensitive information and must be access-controlled.
+
 ### Test run
 
-```shell script
+This is a live, billable API run over the first five naturally sorted files, not a representative quality evaluation. Inspect its outputs and assess a documented, manually checked sample before proceeding to the full corpus.
+
+```shell
 python anote_composicoes.py \
   --input-dir corpus/01_composicoes \
-  --output-dir corpus/03_composicoes_anotadas \
-  --model gpt-5.6-sol \
+  --output-dir corpus/03_composicoes_anotadas_gpt_teste \
+  --model gpt-6.2-sol \
   --prompt gelc_llm_taggers/llm_tagging_prompt.md \
   --tagset gelc_llm_taggers/tagset_ptbr.md \
   --test-mode
 ```
 
-```shell script
+Optional Gemini test, with separate results:
+
+```shell
 python anote_composicoes.py \
   --input-dir corpus/01_composicoes \
-  --output-dir corpus/03_composicoes_anotadas \
-  --model gemini-3.6-flash \
+  --output-dir corpus/03_composicoes_anotadas_gemini_teste \
+  --model gemini-4-neon \
   --prompt gelc_llm_taggers/llm_tagging_prompt.md \
   --tagset gelc_llm_taggers/tagset_ptbr.md \
   --test-mode \
@@ -64,27 +72,32 @@ python anote_composicoes.py \
 
 ### Full run
 
-```shell script
+After the pilot is accepted, run locally with a fresh production directory:
+
+```shell
 python anote_composicoes.py \
   --input-dir corpus/01_composicoes \
-  --output-dir corpus/03_composicoes_anotadas \
-  --model gpt-5.6-sol \
+  --output-dir corpus/03_composicoes_anotadas_gpt \
+  --model gpt-6.2-sol \
   --prompt gelc_llm_taggers/llm_tagging_prompt.md \
   --tagset gelc_llm_taggers/tagset_ptbr.md
 ```
 
 ### Production mode on an EC2 instance
 
-```shell script
-bash run_python_ec2.sh \
-    anote_composicoes.py \
+From the phase directory on EC2, install dependencies in the active Python environment, provision the corpus and credentials securely, and use durable storage for outputs and logs. Adjust workers to provider limits; concurrent requests may incur substantial costs. This direct launch does not stop the instance automatically:
+
+```shell
+nohup python -u anote_composicoes.py \
   --input-dir corpus/01_composicoes \
-  --output-dir corpus/03_composicoes_anotadas \
-  --model gpt-5.6-sol \
+  --output-dir corpus/03_composicoes_anotadas_gpt \
+  --model gpt-6.2-sol \
   --prompt gelc_llm_taggers/llm_tagging_prompt.md \
   --tagset gelc_llm_taggers/tagset_ptbr.md \
-  --workers 10
+  --workers 10 > annotation_ec2.log 2>&1 &
 ```
+
+Monitor `annotation_ec2.log` and the run manifest, and inspect failures before resuming the same command. A successful process does not establish that annotations preserve the input or are linguistically correct. `--request-delay-seconds` applies only with one worker. The inherited `run_python_ec2.sh` is machine-specific and attempts to stop the instance on exit, including failure; it is not used above.
 
 ## 3. Compute the Normed Document Feature Matrix
 

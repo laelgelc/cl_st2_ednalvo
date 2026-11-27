@@ -1,0 +1,19 @@
+# Revision decisions
+
+| filepath                                                                                        | validation_flags                            | decision                                                              |
+|:------------------------------------------------------------------------------------------------|:--------------------------------------------|:----------------------------------------------------------------------|
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/34370 (0499-026)(1).txt        | duplicate_candidate_id;duplicate_process_id | remove                                                                |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/34370 (0499-026).txt           | duplicate_candidate_id;duplicate_process_id | keep                                                                  |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/34376 (0505-026)-2.txt         | duplicate_candidate_id;duplicate_process_id | keep                                                                  |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/34376 (0505-026).txt           | duplicate_candidate_id;duplicate_process_id | remove                                                                |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/34419 (0521-040).txt           | duplicate_candidate_id;duplicate_process_id | remove                                                                |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/34419 (0521-040)_corrigido.txt | duplicate_candidate_id;duplicate_process_id | keep                                                                  |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/35259 (0461-002)-2.txt         | duplicate_candidate_id;duplicate_process_id | remove                                                                |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/35259 (0461-002).txt           | duplicate_candidate_id;duplicate_process_id | keep                                                                  |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/35618_transcricao.txt          | unrecognized_filename                       | keep the numeric part as the candidate_id, leave the process_id empty |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/36827(1) (0513-010).txt        | unrecognized_filename                       | disregard the (1)                                                     |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/38975 (0476-012).txt           | empty_file                                  | remove                                                                |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/41410 (0518-025)(1).txt        | duplicate_candidate_id;duplicate_process_id | keep                                                                  |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/41410 (0518-025).txt           | duplicate_candidate_id;duplicate_process_id | remove                                                                |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/45187 (0427-003)-2.txt         | duplicate_candidate_id;duplicate_process_id | keep                                                                  |
+| cl_st2_ph1_ednalvo/corpus/00_fontes/transc_txt_ fiel_ao_original/45187 (0427-003).txt           | duplicate_candidate_id;duplicate_process_id | remove                                                                |

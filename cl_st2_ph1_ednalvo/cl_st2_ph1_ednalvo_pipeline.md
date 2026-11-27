@@ -23,6 +23,20 @@ Each row represents a source file, not necessarily a distinct composition. IDs a
 
 These outputs contain candidate identifiers and may be sensitive; restrict access according to the project's privacy rules. Independently obtained metadata such as year, prompt, score and transcription provenance are not inferred here.
 
+### Reviewed corpus compilation
+
+Run from the phase directory:
+
+```shell
+python compilar_composicoes.py
+```
+
+The compiler inventories the sources afresh using the inventory functions and applies `corpus/00_fontes/composicoes_de_admissao_universitaria_decisoes.json`. It preserves both the source files and original inventory, validates reviewed source hashes and flags, and stops on unresolved flags or missing reviewed sources. It writes the reviewed manifest as `corpus/00_fontes/composicoes_de_admissao_universitaria_revisado.ndjson`, `.tsv` and `.xlsx`, and copies included source bytes into `corpus/01_composicoes/` under stable path-derived opaque IDs. The IDs change if a source path changes and can be guessed from known paths. No text transformations, corrections or encoding changes are part of compilation. The current run includes 3,806 texts and excludes seven. The compiler refuses to overwrite an existing working directory; use `--working` and `--output` to select new destinations for another run, or archive existing outputs deliberately.
+
+The review notes say to exclude `45187 (0427-003).txt` as a technical duplicate of `39612 (0486-029).txt`, but their inventory SHA-256 hashes differ. Retain the reviewed exclusion while recording the discrepancy for further review; do not describe the files as byte-identical. Keep the mapping from opaque IDs to source paths and candidate identifiers restricted, along with identifying manifests. Opaque IDs do not remove personal information from the texts; confirm permissions and privacy safeguards before sharing or downstream processing.
+
+The downstream commands below are inherited examples, not yet validated for this corpus.
+
 ## 2. Tag compositions with the GELC LLM Tagger
 
 ### Test run

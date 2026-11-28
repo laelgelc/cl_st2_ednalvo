@@ -15,11 +15,13 @@ The programme reads:
 
 It writes a TSV matrix with:
 
-    filename    subcorpus    wcount    v001    v002    v007_1    ...    v919
+    filename    wcount    v001    v002    v007_1    ...    v919
 
-The wcount column contains the number of valid numerical annotation groups in
-each document. This corresponds to the number of annotated tokens/words used as
-the denominator for normalised frequencies.
+The wcount column counts purely numerical brace groups, including groups with
+unknown tags. It is the denominator for normalised frequencies, not necessarily
+the number of words. Each tag occurrence is counted, including duplicates;
+summary tags are counted only when explicitly annotated. The input is scanned as
+plain text: comments are not removed and numeric groups inside them are counted.
 
 By default, counts are normalised per 1,000 annotated tokens. Use --raw-count
 to output raw counts.
@@ -211,8 +213,8 @@ def count_tags_in_text(
     """
     Count tag occurrences in a tagged document.
 
-    The document length used for normalisation is the number of valid numeric
-    brace groups. This corresponds to the number of annotated tokens/words.
+    The denominator is the number of numeric brace groups, including groups
+    containing unknown tags. Comments are not distinguished from other text.
 
     Returns:
         counts:
@@ -259,26 +261,14 @@ def format_number(value: float) -> str:
 
 def build_row(
     file_path: Path,
-    input_dir: Path,
     tags: list[str],
     counts: Counter[str],
     annotated_token_count: int,
     raw_count: bool,
-    recursive: bool,
 ) -> dict[str, str]:
     """Build one DFM output row."""
-    if recursive:
-        relative_parent = file_path.parent.relative_to(input_dir)
-        if str(relative_parent) == ".":
-            subcorpus = input_dir.name
-        else:
-            subcorpus = str(relative_parent).replace("\\", "/")
-    else:
-        subcorpus = input_dir.name
-
     row: dict[str, str] = {
         "filename": file_path.name,
-        "subcorpus": subcorpus,
         "wcount": str(annotated_token_count),
     }
 
@@ -340,7 +330,7 @@ def main() -> int:
             )
 
         variable_names = [tag_to_variable(tag) for tag in tags]
-        fieldnames = ["filename", "subcorpus", "wcount", *variable_names]
+        fieldnames = ["filename", "wcount", *variable_names]
 
         rows: list[dict[str, str]] = []
         all_unknown_counts: Counter[str] = Counter()
@@ -365,12 +355,10 @@ def main() -> int:
             rows.append(
                 build_row(
                     file_path=file_path,
-                    input_dir=input_dir,
                     tags=tags,
                     counts=counts,
                     annotated_token_count=annotated_token_count,
                     raw_count=raw_count,
-                    recursive=recursive,
                 )
             )
 
@@ -381,7 +369,6 @@ def main() -> int:
         print(f"Mode: {mode}")
         print(f"Input files processed: {len(input_files)}")
         print(f"Variables from tagset: {len(tags)}")
-        print(f"Subcorpus: {input_dir.name}")
 
         if files_with_zero_tokens:
             print(

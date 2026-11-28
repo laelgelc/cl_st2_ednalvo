@@ -132,33 +132,20 @@ The annotation wrapper creates a unique manifest for the current run and require
 
 ## 3. Compute the Normed Document Feature Matrix
 
-```shell script
+This phase uses one corpus, not the previous study's score-based subcorpora. From the phase directory:
+
+```shell
 python compute_dfm_normalizado.py \
-  --input-dir corpus/03_composicoes_anotadas/maiores_notas \
-  --output-dir sas/maiores_notas_counts.tsv \
-  --tagset gelc_llm_taggers/tagset_ptbr.md
+  --input-dir corpus/03_composicoes_anotadas_gpt \
+  --output-dir sas/composicoes_admissao_gpt_normalizado.tsv \
+  --tagset gelc_llm_taggers/tagset_ptbr.md \
+  --extensions .txt
 ```
 
-```shell script
-python compute_dfm_normalizado.py \
-  --input-dir corpus/03_composicoes_anotadas/menores_notas \
-  --output-dir sas/menores_notas_counts.tsv \
-  --tagset gelc_llm_taggers/tagset_ptbr.md
-```
+`--output-dir` specifies a TSV **file**, which is overwritten if it exists. Add `--raw-count` and choose a different output filename for raw counts. The matrix has one row per file, `filename`, `wcount` and one column per tagset code, without a subcorpus column. Frequencies are tag occurrences per 1,000 numeric annotation groups; `wcount` is the number of such groups, not a whitespace word count. Repeated tags count repeatedly, and summary codes are counted only when explicitly annotated. Empty braces and `{FO:...}` notes are ignored. Unknown numeric codes are reported and omitted from feature columns, but their groups still count in `wcount`; zero denominators produce zeros with a warning. Comments are not parsed separately: ordinary prose does not count as a feature, but numeric brace groups in commentary would count. Other nonnumeric or malformed groups are ignored.
 
-```shell script
-python compute_dfm_normalizado.py \
-  --input-dir corpus/03_composicoes_anotadas/menores_notas_gemini \
-  --output-dir sas/menores_notas_gemini_counts.tsv \
-  --tagset gelc_llm_taggers/tagset_ptbr.md
-```
+The current run produced 3,806 rows and 253 feature columns, with no zero denominators. It reported unknown codes `45.1` and `1067` once each; review the original annotations and resolve these before relying on the matrix. Successful counting does not establish linguistic accuracy or text preservation. Check annotation quality, commentary and malformed groups, and validate SAS compatibility before analysis. Recursive input uses basenames as identifiers; avoid duplicate basenames.
 
-```shell script
-python compute_dfm_normalizado.py \
-  --input-dir corpus/03_composicoes_anotadas/menores_notas_gpt \
-  --output-dir sas/menores_notas_gpt_counts.tsv \
-  --tagset gelc_llm_taggers/tagset_ptbr.md
-```
 ## 4. Run SAS
 
 ## 5. Generate Markdown example extracts

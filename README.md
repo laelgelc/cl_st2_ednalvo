@@ -16,7 +16,15 @@ The [phase pipeline](cl_st2_ph1_ednalvo/cl_st2_ph1_ednalvo_pipeline.md) is the a
 
 `anote_composicoes.py` supports OpenAI and Gemini. The preferred model is `gpt-6.2-sol`, without a temperature parameter; `gemini-4-neon` is an alternative whose availability and settings should be checked before use. The pipeline provides live test, full and EC2 production commands, provider dependencies and credential guidance.
 
-The production run was reported started on EC2 with 10 workers and working at the time of writing; completion and annotation quality remain to be verified. Inspect run manifests, failures and outputs, and assess annotations against a manually checked sample. Existing nonempty outputs are skipped without checking the input, model, prompt or tagset: resume only with the same configuration, and use separate output directories for different configurations.
+The EC2 production run completed in approximately 4 hours 49 minutes with 10 workers. Its manifest reports 3,806 successful annotations, with no failures or skipped files; all outputs are nonempty and their hashes match the manifest. A 40-document sample identified text-preservation differences, including an omitted original-form note; annotation accuracy and completeness still require manual assessment. Empty braces indicate uncertain functional classification, while `{FO:...}` notes record original word forms from prior orthographic correction.
+
+Existing nonempty outputs are skipped without checking the input, model, prompt or tagset: resume only with the same configuration, and use separate output directories for different configurations.
+
+### Document-feature matrix
+
+`compute_dfm_normalizado.py` now processes the phase as a single corpus without a subcorpus column. The preliminary `sas/composicoes_admissao_gpt_normalizado.tsv` contains 3,806 rows and 253 feature columns. Frequencies are normalised per 1,000 numeric annotation groups; `wcount` is the number of such groups, not a whitespace word count. Empty braces and `{FO:...}` notes are ignored. Commentary is not removed, so numeric brace groups in it can affect counts.
+
+The run reported unknown tags `45.1` and `1067`; review these and assess annotation quality before relying on the matrix. Unknown tags are excluded from feature columns but their groups remain in the denominator. See the pipeline for counting details and commands.
 
 ### EC2 execution
 
@@ -26,5 +34,5 @@ The reusable `run_python_ec2.sh` accepts a workload after `--` and reads the adj
 
 ### Next stages
 
-The document-feature matrix and traditional multi-dimensional analysis, including the SAS OnDemand workflow, are inherited from a previous study and still need adaptation and validation for this corpus. Previous SAS outputs are not results of this phase.
+The traditional multi-dimensional analysis, including the SAS OnDemand workflow, is inherited from a previous study and still needs adaptation and validation for this corpus. In particular, the inherited SAS import expects a subcorpus column that the new matrix does not have. Its `$150` filename field is long enough for the 72-character working filenames, but import and identifier uniqueness must be verified in SAS. Previous SAS outputs are not results of this phase.
 

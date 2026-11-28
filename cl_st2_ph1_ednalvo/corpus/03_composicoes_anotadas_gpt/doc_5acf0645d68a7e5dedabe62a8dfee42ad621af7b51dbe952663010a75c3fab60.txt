@@ -1,0 +1,17 @@
+Os traços de construções com várias palavras são indicados no elemento que as identifica ou, no caso de locuções e nomes compostos, ao final da unidade. Palavras sem categoria aplicável no tagset ficam sem marcação.
+
+A {1, 900} degradação {28, 29, 35, 37, 40, 41, 902} ambiental {44, 51, 53, 54, 903} é {57, 79, 102, 904} uma {2, 900} prática {28, 29, 35, 902} humana {44, 51, 54, 903} que {18, 147, 162, 901, 909} ocorre {55, 67, 79, 102, 904} há {63, 79, 97, 102, 904} décadas {28, 902} e {131, 144, 907} está {56, 79, 92, 102, 154, 904, 919}
+se {10, 156, 195, 901} tornando {57, 92, 100, 904, 918} uma {2, 900} grande {42, 46, 50, 54, 903} preocupação {28, 29, 37, 902} por {127, 906} seus {5} efeitos {28, 29, 40, 902} serem {56, 98, 99, 150, 192, 904, 914, 918} notados {55, 60, 69, 95, 101, 104, 904, 908, 918} com {127, 906}
+maior {42, 46, 50, 54, 903} frequência {28, 29, 902} e {131, 143, 907} intensidade {28, 29, 902}.
+
+Os {1, 900} quatro {7.1} elementos {28, 30, 40, 902} naturais {44, 51, 54, 903} (água {28, 30, 902}, ar {28, 30, 902}, fogo {28, 30, 902} e {131, 143, 907} terra {28, 30, 902}) são {57, 79, 102, 904} indispensáveis {43, 45, 903}
+para {127, 906} a {1, 900} sobrevivência {28, 29, 35, 37, 902} não só {131, 143, 907} da {3, 129, 906} humanidade {28, 32, 902}, mas {131, 143, 907} das {3, 129, 906} diversas {6, 22} formas {28, 29, 902} de {127, 906}
+vida {28, 29, 902} presentes {42, 51, 54, 903} na {3, 129, 906} Terra {27, 30, 38, 902}. A {1, 900} poluição {28, 29, 35, 37, 40, 41, 902} do {3, 129, 906} ar {28, 30, 902} se {10, 156, 195, 901} dá {55, 67, 79, 102, 904} principalmente {113, 905} pela {3, 129, 906}
+emissão {28, 29, 35, 36, 37, 902} de {127, 906} gases {28, 30, 36, 902} como Monóxido de Carbono {28, 30, 36, 902}, Dióxido de Carbono {28, 30, 36, 902} e {131, 143, 907} Metano {28, 30, 36, 902},
+e {131, 144, 907} poderia {65, 74, 85, 102, 154, 904, 916, 919} ser {56, 98, 150, 185, 904, 914, 918} diminuída {55, 95, 101, 104, 904, 908, 918} com {127, 906} medidas {28, 29, 902} simples {42, 45, 51, 903}, como maior {42, 46, 50, 54, 903} fiscalização {28, 29, 35, 37, 902} do {3, 129, 906}
+uso {28, 29, 35, 37, 902} de {127, 906} filtros {28, 30, 36, 902} nas {3, 129, 906} chaminés {28, 30, 902} das {3, 129, 906} indústrias {28, 39, 902} e {131, 143, 907} a {1, 900} redução {28, 29, 35, 37, 902} no {3, 129, 906} uso {28, 29, 35, 37, 902} de {127, 906} carros {28, 30, 902},
+incentivando {55, 66, 68, 100, 151, 904, 918} o {1, 900} transporte {28, 29, 35, 37, 902} coletivo {44, 51, 54, 903}.
+
+O {1, 900} principal {42, 50, 54, 903} argumento {28, 29, 40, 902} para {127, 906} degradação {28, 29, 35, 37, 902} ambiental {44, 51, 53, 54, 903} é {57, 79, 102, 904} a {1, 900} conquista {28, 29, 35, 37, 902} do {3, 129, 906}
+desenvolvimento {28, 29, 35, 37, 902} e {131, 143, 907} progresso {28, 29, 35, 902}, porém {133, 144, 907} isso {16, 20, 901} não {111, 118, 905} adiantará {55, 83, 102, 904} se {135, 907} não {111, 118, 905} for {56, 90, 154, 904, 919} obtido {55, 95, 101, 104, 904, 908, 918}
+de {127, 906} forma {28, 29, 902} sustentável {42, 51, 54, 108, 126, 903, 905} e {131, 144, 907} a {1, 900} qualidade {28, 29, 40, 902} de {127, 906} vida {28, 29, 902} diminuir {55, 67, 90, 904}.

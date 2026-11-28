@@ -1,0 +1,27 @@
+As tags de construções sintáticas aparecem no elemento que as introduz ou no verbo principal da construção. Locuções e nomes compostos recebem uma única marcação. A grafia original foi preservada: `esta` foi interpretado como a forma verbal `está`, e `ricando` foi anotado apenas como gerúndio aparente, sem atribuição de sentido. `{}` indica que não há tag aplicável no conjunto fornecido.
+
+Problemas {28, 29, 40, 902} ambientais {44, 51, 53, 54, 903} é {57, 79, 102, 227, 904, 919} cada vez mais {109, 114, 125, 126, 905, 917} comum {43, 54, 903}, pela {3, 129, 906} irresponsabilidade {28, 29, 902} do {3, 129, 906}
+homem {28, 30, 31, 902}, porém {133, 144, 907}, nos {3, 129, 906} últimos {42, 47, 50, 54, 903} meses {28, 29, 902} ocorreu {55, 67, 80, 102, 227, 904, 919} alguns {6, 22} problemas {28, 29, 40, 902} drásticos {42, 45, 51, 903} para {127, 906}
+o {1, 900} meio ambiente {28, 30, 902}, tais como {140, 907}, o {1, 900} naufrágio {28, 29, 35, 902} da {3, 129, 906} embarcação {28, 30, 902} em {127, 906} Barcarena-PA {27, 38, 902}, o {1, 900}
+rompimentos {28, 29, 35, 37, 227, 902, 919} das {3, 129, 906} barragens {28, 30, 902} da {3, 129, 906} mineradora {28, 39, 902} em {127, 906} Marília-MG {27, 38, 902}, desmatamentos {28, 29, 35, 37, 902} na {3, 129, 906}
+floresta {28, 30, 38, 902} amazônica {44, 49, 51, 54, 903}, e {131, 143, 907} o {1, 900} desperdício {28, 29, 35, 37, 902} de {127, 906} água {28, 30, 902}.
+
+Grande {42, 46, 50, 54, 903} poluição {28, 29, 35, 37, 153, 902} no {3, 129, 906} meio ambiente {28, 30, 902}, como {140, 907} nas {3, 129, 906} águas {28, 30, 902} e {131, 143, 907} o {1, 900} cheiro {28, 29, 902} exorbitante {42, 45, 51, 903}
+em {127, 906} Barcarena-PA {27, 38, 902}, pois {134, 907} muitos {6, 22} bois {28, 30, 31, 40, 902} foram {56, 80, 95, 102, 104, 904, 908} mortos {55, 66, 101, 904, 918} em {127, 906} um {2, 900} naufrágio {28, 29, 35, 902} de {127, 906} de {127, 212, 906, 911} uma {2, 900}
+embarcação {28, 30, 902}, acarretando {55, 62, 100, 151, 904, 918} em {127, 130, 228, 906, 919} doenças {28, 29, 902} para {127, 906} a {1, 900} população {28, 30, 32, 902}. Contudo {133, 144, 907}, algum {17, 22, 901} dos {3, 129, 906}
+fatos {28, 29, 902} se {10, 156, 195, 901} tem {55, 63, 79, 97, 102, 904} no {3, 129, 906} noticiário {28, 902} brasileiro {44, 49, 51, 54, 903} o {1, 900} rompimento {28, 29, 35, 37, 40, 41, 902} de {127, 906} duas {7.1} barragens {28, 30, 902} da {3, 129, 906}
+mineradora {28, 39, 902} em {127, 906} Minas Gerais {27, 38, 902}, teve {55, 80, 102, 904} como {127, 906} consequência {28, 29, 902} o {1, 900} alagamento {28, 29, 35, 37, 902} da {3, 129, 906}
+cidade {28, 30, 38, 902} de {127, 906} Marília {27, 38, 902}, chegando {55, 61, 100, 151, 904, 918} nas {3, 129, 130, 906, 919} águas {28, 30, 902} da {3, 129, 906} região {28, 30, 38, 902} e {131, 144, 907} ricando {100, 151, 918} foram {56, 80, 95, 102, 104, 904, 908}
+detectados {55, 60, 101, 227, 904, 918, 919} várias {6, 22} mortes {28, 29, 35, 40, 902}
+
+Não {111, 118, 905} é {57, 79, 102, 904} de {127, 906} hoje {106, 905} que {} por {127, 906} irresponsabilidade {28, 29, 902} do {3, 129, 906} homem {28, 30, 31, 902}, se {10, 156, 195, 901} tem {55, 63, 79, 97, 102, 904} problemas {28, 29, 902} para {127, 906}
+a {1, 900} natureza {28, 30, 902}. Desmatamentos {28, 29, 35, 37, 40, 41, 902} e {131, 143, 907} queimadas {28, 29, 35, 37, 40, 41, 902} em {127, 906} florestas {28, 30, 38, 902}, esta {56, 79, 92, 102, 227, 904, 919} se {10, 156, 195, 901} formando {55, 67, 100, 904, 918}
+comum {43, 54, 903}, pois {134, 907}, o {1, 900} homem {28, 30, 31, 40, 902} pensa {55, 59, 69, 79, 102, 904} somente {113, 905} no {3, 129, 906} dinheiro {28, 30, 902}, e {131, 143, 907} não {111, 118, 155, 905} no {3, 129, 906} problema {28, 29, 902} que {18, 147, 162, 901, 909}
+trará {55, 62, 83, 102, 904} para {127, 906} sua {5} saúde {28, 29, 902} no {3, 129, 906} futuro {28, 29, 902}. A {127, 906} cada {6, 22} ano {28, 29, 902} que {18, 147, 162, 901, 909} passa {55, 67, 79, 102, 904} fatos {28, 29, 40, 902} para {127, 906} o {1, 900} fim {28, 29, 902} da {3, 129, 906}
+água {28, 30, 902} são {56, 79, 95, 102, 104, 904, 908} mostrados {55, 66, 101, 904, 918}, mas {133, 144, 907} o {1, 900} homem {28, 30, 31, 40, 902} não {111, 118, 905} tenta {55, 66, 79, 102, 904} ao menos {113, 126, 905} minimizar {55, 66, 98, 150, 904, 914, 918} este {4}
+problema {28, 29, 902}, evitar {55, 66, 98, 150, 904, 914, 918} o {1, 900} desperdício {28, 29, 35, 37, 902} seria {57, 85, 102, 904} uma {2, 900} alternativa {28, 29, 902}.
+
+Analisando {55, 59, 100, 151, 904, 918} os {1, 900} problemas {28, 29, 902} citados {55, 58, 101, 165, 904, 918} o {1, 900} homem {28, 30, 31, 40, 902} deve {65, 75, 79, 102, 904, 916} se {10, 14, 156, 195, 901} conscientizar {55, 59, 98, 150, 185, 904, 914, 918} mais {109, 125, 905} de {127, 906}
+suas {5} ações {28, 29, 902}, e {131, 144, 907} assim {142, 203, 907, 910}, agir {55, 66, 98, 150, 185, 904, 914, 918} com {127, 906} mais {6, 22} responsabilidade {28, 29, 902}. Pensar {55, 59, 69, 98, 150, 904, 914, 918} nas {3, 129, 906}
+consequências {28, 29, 902} que {18, 147, 163, 901, 909} seus {5} atos {28, 29, 40, 902} trará {55, 62, 83, 102, 227, 904, 919} para {127, 906} o {1, 900} meio ambiente {28, 30, 902} e {131, 143, 907} para {127, 906} sua {5}
+própria {42, 50, 54, 903} saúde {28, 29, 902}.

@@ -31,18 +31,18 @@ options validvarname=any;
 
 /* ==========================================================================
    SECTION 2: DATA INGESTION
-   MAIORES_NOTAS, MENORES_NOTAS, MENORES_NOTAS_GEMINI, MENORES_NOTAS_GPT
+   SINGLE CORPUS
    ========================================================================== */
 
 /* --------------------------------------------------------------------------
    Macro to ingest one DFM TSV file.
 
    Expected TSV structure:
-   filename    subcorpus    wcount    v001 ... v006    v007_1-v007_4
+   filename    wcount    v001 ... v006    v007_1-v007_4
    v008-v230    v900-v919
 
    Notes:
-   - filename and subcorpus are character variables.
+   - filename is a character variable.
    - wcount and all v* variables are numeric.
    - DLM='09'x specifies tab-delimited input.
    - FIRSTOBS=2 skips the header row.
@@ -51,7 +51,7 @@ options validvarname=any;
 %macro import_dfm(dataset=, infile=);
 
 DATA &dataset ;
-    LENGTH filename $150 subcorpus $50;
+    LENGTH filename $150;
 
     INFILE "&whereisit/&myfolder/&infile"
         DLM='09'x
@@ -61,7 +61,6 @@ DATA &dataset ;
 
     INPUT
         filename :$150.
-        subcorpus :$50.
         wcount
         v001-v006
         v007_1-v007_4
@@ -73,50 +72,16 @@ RUN;
 %mend import_dfm;
 
 
-/* 1A: Ingest maiores_notas subcorpus */
+/* Ingest the normalized corpus */
 %import_dfm(
-    dataset=corp_maiores_notas,
-    infile=maiores_notas_counts.tsv
-);
-
-
-/* 1B: Ingest menores_notas subcorpus */
-%import_dfm(
-    dataset=corp_menores_notas,
-    infile=menores_notas_counts.tsv
-);
-
-
-/* 1C: Ingest menores_notas_gemini subcorpus */
-%import_dfm(
-    dataset=corp_menores_notas_gemini,
-    infile=menores_notas_gemini_counts.tsv
-);
-
-
-/* 1D: Ingest menores_notas_gpt subcorpus */
-%import_dfm(
-    dataset=corp_menores_notas_gpt,
-    infile=menores_notas_gpt_counts.tsv
+    dataset=base_corpus,
+    infile=composicoes_admissao_gpt_normalizado.tsv
 );
 
 
 /* ==========================================================================
    SECTION 3: BASE CORPUS PREPARATION & INITIAL EXPORTS
    ========================================================================== */
-
-/* Combine all four subcorpora for Traditional MDA */
-DATA base_corpus;
-    LENGTH filename $150 subcorpus $50;
-
-    SET
-        corp_maiores_notas
-        corp_menores_notas
-        corp_menores_notas_gemini
-        corp_menores_notas_gpt
-    ;
-RUN;
-
 
 /* Set up the project dataset used throughout the TMDA pipeline */
 DATA &project;
@@ -127,11 +92,11 @@ RUN;
 /* Quick visual check of filenames */
 ODS EXCLUDE NONE;
 PROC PRINT DATA=&project (FIRSTOBS=1 OBS=20);
-    VAR filename subcorpus;
+    VAR filename;
 RUN;
 
 
-/* Export initial combined dataset */
+/* Export initial corpus dataset */
 PROC EXPORT
     DATA=WORK.&project
     DBMS=CSV
@@ -1264,7 +1229,7 @@ ODS EXCLUDE ALL;
    - zero-variance variables;
    - low-communality variables.
 
-   Character metadata variables such as filename and subcorpus are retained
+   Character metadata variables such as filename are retained
    automatically and are not standardized. */
 PROC STDIZE DATA=&project._sum_check METHOD=STD OUT=mdz OUTSTAT=meta_stats;
     var _NUMERIC_ ;
@@ -1306,7 +1271,7 @@ run;
 
 /* Keep only the columns needed for interpretation/statistical testing */
 DATA scores_only
-    (KEEP = filename subcorpus &factorvars);
+    (KEEP = filename &factorvars);
     SET scores;
 RUN;
 
@@ -1325,12 +1290,7 @@ RUN;
 ODS EXCLUDE NONE;
 ods html file="&whereisit/&myfolder/corpus_size.html";
 
-proc freq data=&project;
-    tables subcorpus / nocum;
-run;
-
-proc means data=&project sum mean min max stddev;
-    class subcorpus;
+proc means data=&project n sum mean min max stddev;
     var wcount;
 run;
 
@@ -1423,12 +1383,12 @@ quit;
 
 /* Isolate all outlier texts for possible removal */
 data outliers_to_del
-    (keep=filename subcorpus &factorvars);
+    (keep=filename &factorvars);
     set outliers_f1 - outliers_f&extractfactors;
 run;
 
 proc sort data=outliers_to_del nodupkey;
-    by filename subcorpus;
+    by filename;
 run;
 
 
@@ -1443,7 +1403,6 @@ proc sql;
         select 1
         from outliers_to_del as b
         where a.filename = b.filename
-          and a.subcorpus = b.subcorpus
     );
 quit;
 
@@ -1454,7 +1413,7 @@ quit;
 %do i=1 %to &howmany;
 
     data outliers_f&i
-        (keep=filename subcorpus f&i);
+        (keep=filename f&i);
         set outliers_f&i;
     run;
 
@@ -1492,7 +1451,7 @@ RUN;
 /* The bypass is intentionally active in this analysis.                       */
 /*                                                                           */
 /* Therefore, &project._no_outliers is overwritten with the full scored       */
-/* corpus, and outliers are retained in the final ANOVAs, boxplots, and      */
+/* corpus, and outliers are retained in the final boxplots and              */
 /* ranking workflow.                                                         */
 /* ========================================================================= */
 
@@ -1502,99 +1461,13 @@ run;
 
 
 /* ==========================================================================
-   SECTION 9: STATISTICAL ANALYSIS (ANOVAs & BOXPLOTS)
+   SECTION 9: CORPUS-WIDE FACTOR BOXPLOTS
    ========================================================================== */
 
 /* Because the outlier bypass is active, &project._no_outliers currently
    contains the full scored corpus, including outliers. */
 
-/* --------------------------------------------------------------------------
-   Statistical analysis
-
-   This section compares factor scores across subcorpora.
-
-   Expected grouping variable:
-   - subcorpus
-
-   Expected dependent variables:
-   - f1-f&extractfactors
-   -------------------------------------------------------------------------- */
-
-
-/* ANOVAs by subcorpus */
-
-ODS EXCLUDE NONE;
-ods html file="&whereisit/&myfolder/glm_meta.html";
-
-%macro run_anovas(howmany);
-
-%do i=1 %to &howmany;
-
-    OPTIONS VALIDVARNAME=ANY;
-    ods graphics off;
-
-    title "GLM for dataset = &project._no_outliers: f&i by subcorpus";
-
-    proc GLM data=&project._no_outliers;
-        class subcorpus;
-        model f&i = subcorpus;
-        means subcorpus;
-        ods output
-            FitStatistics = r2_subcorpus_f&i
-            OverallANOVA  = anova_subcorpus_f&i
-            Means         = means_subcorpus_f&i;
-    run;
-    quit;
-
-    title;
-
-    ods graphics on;
-
-%end;
-
-%mend run_anovas;
-
-%run_anovas(&extractfactors);
-
-ods html close;
-ODS EXCLUDE ALL;
-
-
-/* Export ANOVA tables */
-
-%macro export_anovas(howmany);
-
-%do i=1 %to &howmany;
-
-    PROC EXPORT
-        DATA=WORK.r2_subcorpus_f&i
-        DBMS=CSV
-        OUTFILE="&whereisit/&myfolder/r2_subcorpus_f&i..csv"
-        REPLACE;
-    RUN;
-
-    PROC EXPORT
-        DATA=WORK.anova_subcorpus_f&i
-        DBMS=CSV
-        OUTFILE="&whereisit/&myfolder/anova_subcorpus_f&i..csv"
-        REPLACE;
-    RUN;
-
-    PROC EXPORT
-        DATA=WORK.means_subcorpus_f&i
-        DBMS=CSV
-        OUTFILE="&whereisit/&myfolder/means_subcorpus_f&i..csv"
-        REPLACE;
-    RUN;
-
-%end;
-
-%mend export_anovas;
-
-%export_anovas(&extractfactors);
-
-
-/* Boxplots by subcorpus */
+/* Boxplots across the entire corpus */
 
 ODS EXCLUDE NONE;
 
@@ -1605,11 +1478,10 @@ ODS EXCLUDE NONE;
     ods listing gpath="&whereisit/&myfolder/";
     ods graphics / imagename="boxplot_f&i" imagefmt=png reset=index;
 
-    title "Boxplot of f&i by subcorpus";
+    title "Corpus-wide boxplot of f&i";
 
     proc sgplot data=&project._no_outliers;
-        vbox f&i / category=subcorpus;
-        xaxis label="Subcorpus";
+        vbox f&i;
         yaxis label="Factor &i score";
     run;
 

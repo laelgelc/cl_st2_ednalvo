@@ -148,7 +148,7 @@ The current run produced 3,806 rows and 253 feature columns, with no zero denomi
 
 ## 4. Run SAS
 
-Run `sas/cl_st2_ph1_ednalvo.sas` in SAS OnDemand for Academics after confirming permission to upload the data. In its setup section, set `sasusername` and, if needed, `whereisit`, `myfolder`, `input_file` and `zip_dir`. Create the project and ZIP directories in the SAS workspace, and upload `sas/composicoes_admissao_gpt_normalizado.tsv` into the project directory (`&whereisit/&myfolder`). Keep the ZIP directory outside the project directory.
+Run `sas/cl_st2_ph1_ednalvo.sas` in SAS OnDemand for Academics after confirming permission to upload the data. Check `sasusername`, `whereisit` and `myfolder` in its setup section. The input filename is specified in the `%import_dfm` call; upload `sas/composicoes_admissao_gpt_normalizado.tsv` into the project directory (`&whereisit/&myfolder`). The ZIP block uses a literal path in `addcntzip`: check it for your SAS account and keep it outside the project directory. Create both directories in the SAS workspace before running.
 
 **The inherited ZIP block deletes top-level PNG, HTML, TSV and CSV files in the project directory after attempting to archive them**, including the input TSV; it does not delete the SAS script. The cleanup does not verify that archiving succeeded, so keep a separate copy of the input and download and inspect the ZIP and SAS log. Existing outputs from the previous project are not phase results.
 

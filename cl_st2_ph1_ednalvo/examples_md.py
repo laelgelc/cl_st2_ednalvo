@@ -1,21 +1,14 @@
 #!/usr/bin/env python3
 """
-Generate Markdown example texts for Phase 3 TMDA factor-pole interpretation.
-
-For each factor dimension (f1, f2, etc.):
-    - Calculate the mean score for each subcorpus.
-    - Positive pole: subcorpora ranked by descending mean factor score.
-    - Negative pole: subcorpora ranked by ascending mean factor score.
-    - Top-ranked subcorpus: more examples.
-    - Other subcorpora: fewer examples each.
-    - Skip any text where the factor score == 0.
-
-The programme is adapted for the cl_st1_ph3_ednalvo project structure.
+Generate whole-corpus Markdown examples for each factor pole.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
+import json
+import math
 import re
 from pathlib import Path
 from typing import Any
@@ -31,6 +24,7 @@ DEFAULT_PROJECT = Path.cwd().name
 DEFAULT_CORPUS_DIR = Path("corpus") / "01_composicoes"
 DEFAULT_OUTPUT_DIR = Path("examples_md")
 DEFAULT_LOADTABLE_FILENAME = "loadtable_for_interpretation.csv"
+DEFAULT_REVIEWED_FILE = Path("corpus/00_fontes/composicoes_de_admissao_universitaria_revisado.ndjson")
 
 SUPPORTED_TEXT_SUFFIXES = (".txt", ".md", ".markdown")
 MARKDOWN_COMPOSITION_HEADING = "Redação"
@@ -64,7 +58,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--corpus-dir",
         default=str(DEFAULT_CORPUS_DIR),
-        help="Root directory containing composition subcorpora. Default: corpus/01_composicoes.",
+        help="Directory containing working compositions. Default: corpus/01_composicoes.",
     )
     parser.add_argument(
         "--loadtable-file",
@@ -80,16 +74,15 @@ def parse_args() -> argparse.Namespace:
         help="Directory where example Markdown files will be written. Default: examples_md.",
     )
     parser.add_argument(
-        "--top-subcorpus-examples",
+        "--examples-per-pole",
         type=int,
         default=20,
-        help="Number of examples for the top-ranked subcorpus.",
+        help="Maximum number of examples per pole (default: 20).",
     )
     parser.add_argument(
-        "--other-subcorpus-examples",
-        type=int,
-        default=10,
-        help="Number of examples for each other subcorpus.",
+        "--reviewed-file",
+        default=str(DEFAULT_REVIEWED_FILE),
+        help="Reviewed NDJSON inventory mapping document IDs to original paths.",
     )
     parser.add_argument(
         "--include-secondary-loadings",
@@ -260,34 +253,6 @@ def parse_loadtable(
     return features_lookup
 
 
-def source_path_candidates(subcorpus: str, filename: str, corpus_dir: Path) -> list[Path]:
-    """
-    Return possible source-text paths for a scored item.
-
-    The scores file stores generated compositions as .txt because the annotated
-    output is .txt, but source generated compositions may be .md or .markdown.
-    """
-    base_path = corpus_dir / subcorpus / filename
-    candidates = [base_path]
-
-    if base_path.suffix.lower() == ".txt":
-        candidates.extend(
-            base_path.with_name(base_path.stem + suffix)
-            for suffix in (".md", ".markdown")
-        )
-
-    return candidates
-
-
-def get_full_text_path(subcorpus: str, filename: str, corpus_dir: Path) -> Path | None:
-    """Resolve the source text path for a scored composition."""
-    for candidate in source_path_candidates(subcorpus, filename, corpus_dir):
-        if candidate.exists():
-            return candidate
-
-    return None
-
-
 def extract_markdown_section(markdown_text: str, heading: str) -> str:
     """
     Extract contents under a level-2 Markdown heading until the next level-2 heading.
@@ -332,9 +297,9 @@ def read_source_text(path: Path) -> str:
 def write_md_example(
         out_file: Path,
         *,
-        subcorpus: str,
         filename: str,
-        filepath: Path,
+        filepath: str,
+        document_id: str,
         score: float,
         label: str,
         features: list[str],
@@ -344,9 +309,9 @@ def write_md_example(
     features_str = ", ".join(features)
 
     content = (
-        f"**Subcorpus:** {subcorpus}  \n"
+        f"**Document ID:** {document_id}  \n"
         f"**Filename:** {filename}  \n"
-        f"**Filepath:** {relpath(filepath)}  \n"
+        f"**Filepath:** {filepath}  \n"
         f"**Score ({label}):** {score:.2f}  \n"
         f"**Loading features ({label}), N={len(features)}:** {features_str}  \n\n"
         f"---\n\n"
@@ -356,178 +321,133 @@ def write_md_example(
     out_file.write_text(content, encoding="utf-8")
 
 
-def write_selected_examples_for_subcorpus(
-        *,
-        rows_df: pd.DataFrame,
-        factor_column: str,
-        quota: int,
-        label: str,
-        out_dir: Path,
-        start_example_id: int,
-        corpus_dir: Path,
-        features: list[str],
-        missing_files: set[str],
-) -> int:
-    """Write selected examples for one factor pole and one subcorpus."""
-    example_id = start_example_id
-    count = 0
-
-    for _, row in rows_df.iterrows():
-        if count >= quota:
-            break
-
-        score = float(row[factor_column])
-        if score == 0:
-            continue
-
-        filename = str(row["filename"]).strip()
-        subcorpus = str(row["subcorpus"]).strip()
-
-        raw_text_path = get_full_text_path(subcorpus, filename, corpus_dir)
-        if raw_text_path is None:
-            missing_files.add(str(corpus_dir / subcorpus / filename))
-            continue
-
-        raw_text = read_source_text(raw_text_path)
-        if not raw_text.strip():
-            missing_files.add(f"{raw_text_path} [empty text after extraction]")
-            continue
-
-        out_file = out_dir / f"{label}_{example_id:03d}.md"
-        write_md_example(
-            out_file,
-            subcorpus=subcorpus,
-            filename=filename,
-            filepath=raw_text_path,
-            score=score,
-            label=label,
-            features=features,
-            raw_text=raw_text,
-        )
-
-        count += 1
-        example_id += 1
-
-    return example_id
+def load_reviewed(file: Path) -> dict[str, list[dict]]:
+    """Index only kept records; duplicate IDs remain ambiguous."""
+    records: dict[str, list[dict]] = {}
+    with file.open(encoding="utf-8") as stream:
+        for line in stream:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            if row.get("decision") == "keep" and row.get("document_id"):
+                records.setdefault(row["document_id"], []).append(row)
+    return records
 
 
-# =============================================================================
-# MAIN
-# =============================================================================
+def file_hash(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
 
 def main() -> None:
     """Generate Markdown example extracts for all factors and poles."""
     args = parse_args()
-
+    if args.examples_per_pole < 0:
+        raise ValueError("--examples-per-pole must be nonnegative")
     project = args.project
     sas_output_dir = resolve_sas_output_dir(project, args.sas_output_dir)
     scores_file = resolve_scores_file(project, sas_output_dir, args.scores_file)
     corpus_dir = Path(args.corpus_dir)
     loadtable_file = resolve_loadtable_file(sas_output_dir, args.loadtable_file)
     output_dir = Path(args.output_dir)
-
-    tagset_file = Path("gelc_llm_taggers") / "tagset_ptbr.md"
-
-    if not scores_file.exists():
-        raise FileNotFoundError(f"Scores CSV file not found: {scores_file}")
-
-    if not corpus_dir.exists():
+    reviewed = load_reviewed(Path(args.reviewed_file))
+    if not corpus_dir.is_dir():
         raise FileNotFoundError(f"Corpus directory not found: {corpus_dir}")
-
-    scores_df = pd.read_csv(scores_file)
-
-    required_columns = {"filename", "subcorpus"}
-    missing_columns = required_columns - set(scores_df.columns)
+    scores_df = pd.read_csv(scores_file, dtype={"filename": str})
+    missing_columns = {"filename"} - set(scores_df.columns)
     if missing_columns:
-        raise ValueError(
-            f"{scores_file} is missing required columns: "
-            f"{', '.join(sorted(missing_columns))}"
-        )
-
+        raise ValueError(f"{scores_file} is missing required columns: {', '.join(sorted(missing_columns))}")
     factor_columns = detect_factor_columns(scores_df)
-
-    feature_descriptions = load_tagset_features(tagset_file)
-    loading_features_lookup = parse_loadtable(
-        loadtable_file,
-        include_secondary=args.include_secondary_loadings,
-        feature_descriptions=feature_descriptions,
+    features = parse_loadtable(
+        loadtable_file, include_secondary=args.include_secondary_loadings,
+        feature_descriptions=load_tagset_features(Path("gelc_llm_taggers") / "tagset_ptbr.md"),
     )
 
-    print(f"Project: {project}")
-    print(f"Scores file: {scores_file}")
-    print(f"Corpus dir: {corpus_dir}")
-    print(f"Loadtable: {loadtable_file}")
-    print(f"Detected {len(factor_columns)} factors: {', '.join(factor_columns)}.\n")
+    # A manifest establishes ownership, and hashes protect subsequently edited files.
+    manifest_path = output_dir / ".examples_md_manifest.json"
+    if manifest_path.is_symlink():
+        raise RuntimeError(f"Refusing symlink manifest: {manifest_path}")
+    previous = json.loads(manifest_path.read_text(encoding="utf-8")) if manifest_path.exists() else {}
+    if not isinstance(previous, dict):
+        raise ValueError("Invalid examples manifest")
+    for name, digest in previous.items():
+        path = Path(name)
+        if (path.is_absolute() or len(path.parts) != 2 or
+                not re.fullmatch(r"f[0-9]+_(pos|neg)", path.parts[0]) or
+                not re.fullmatch(rf"{path.parts[0]}_[0-9]+\.md", path.name) or
+                not isinstance(digest, str)):
+            raise ValueError(f"Invalid examples manifest entry: {name}")
+        target = output_dir / path
+        if target.parent.is_symlink():
+            raise RuntimeError(f"Refusing symlink output directory: {target.parent}")
+        if target.is_symlink() or (target.exists() and (not target.is_file() or file_hash(target) != digest)):
+            raise RuntimeError(f"Generated file was modified; refusing to overwrite or delete: {target}")
 
-    output_dir.mkdir(exist_ok=True, parents=True)
-    missing_files: set[str] = set()
-
-    means_df = scores_df.groupby("subcorpus")[factor_columns].mean()
-
-    for factor_column in factor_columns:
+    planned = []
+    issues: set[str] = set()
+    for factor in factor_columns:
+        numeric = pd.to_numeric(scores_df[factor], errors="coerce")
+        valid = numeric.map(lambda value: pd.notna(value) and math.isfinite(value))
+        for idx in scores_df.index[~valid]:
+            issues.add(f"Invalid score {factor} for {scores_df.at[idx, 'filename']}: {scores_df.at[idx, factor]}")
+        eligible = scores_df.loc[valid & (numeric != 0)].copy()
+        eligible[factor] = numeric[valid & (numeric != 0)]
         for pole, ascending in (("pos", False), ("neg", True)):
-            label = f"{factor_column}_{pole}"
+            label = f"{factor}_{pole}"
+            count = 0
+            for _, row in eligible.sort_values(factor, ascending=ascending, kind="stable").iterrows():
+                if count >= args.examples_per_pole:
+                    break
+                filename = row["filename"]
+                if not isinstance(filename, str) or Path(filename).name != filename or not filename.endswith(".txt"):
+                    issues.add(f"Invalid working filename: {filename}")
+                    continue
+                document_id = Path(filename).stem
+                matches = reviewed.get(document_id, [])
+                if len(matches) != 1:
+                    issues.add(f"{'Missing' if not matches else 'Ambiguous'} mapping for {document_id}")
+                    continue
+                record = matches[0]
+                original_name, original_path = record.get("filename"), record.get("filepath")
+                if not isinstance(original_name, str) or not original_name.strip() or not isinstance(original_path, str) or not original_path.strip() or Path(original_path).is_absolute() or ".." in Path(original_path).parts:
+                    issues.add(f"Invalid mapping for {document_id}")
+                    continue
+                source = corpus_dir / filename
+                try:
+                    text = read_source_text(source)
+                except OSError as exc:
+                    issues.add(f"Missing or unreadable working file {source}: {exc}")
+                    continue
+                if not text.strip():
+                    issues.add(f"Empty working file: {source}")
+                    continue
+                count += 1
+                name = f"{label}/{label}_{count:03d}.md"
+                planned.append((name, row, record, document_id, text, label, factor))
+            print(f"{label}: {count} examples")
 
-            ranked_subcorpora = (
-                means_df[factor_column]
-                .sort_values(ascending=ascending)
-                .index
-                .tolist()
-            )
-
-            if not ranked_subcorpora:
-                print(f"  No subcorpora found for {label}; skipping.")
-                continue
-
-            top_subcorpus = ranked_subcorpora[0]
-            other_subcorpora = ranked_subcorpora[1:]
-
-            print(
-                f"→ {label}: selecting by subcorpus means "
-                f"(ranked: {', '.join(ranked_subcorpora)})"
-            )
-
-            out_dir = output_dir / label
-            out_dir.mkdir(parents=True, exist_ok=True)
-
-            features = loading_features_lookup.get(label, [])
-            sorted_df = scores_df.sort_values(by=factor_column, ascending=ascending)
-
-            example_id = 1
-
-            top_subcorpus_df = sorted_df[sorted_df["subcorpus"] == top_subcorpus]
-            example_id = write_selected_examples_for_subcorpus(
-                rows_df=top_subcorpus_df,
-                factor_column=factor_column,
-                quota=args.top_subcorpus_examples,
-                label=label,
-                out_dir=out_dir,
-                start_example_id=example_id,
-                corpus_dir=corpus_dir,
-                features=features,
-                missing_files=missing_files,
-            )
-
-            for other_subcorpus in other_subcorpora:
-                other_subcorpus_df = sorted_df[sorted_df["subcorpus"] == other_subcorpus]
-                example_id = write_selected_examples_for_subcorpus(
-                    rows_df=other_subcorpus_df,
-                    factor_column=factor_column,
-                    quota=args.other_subcorpus_examples,
-                    label=label,
-                    out_dir=out_dir,
-                    start_example_id=example_id,
-                    corpus_dir=corpus_dir,
-                    features=features,
-                    missing_files=missing_files,
-                )
-
-            print(f"  ✓ Wrote {example_id - 1} examples for {label}\n")
-
-    if missing_files:
-        missing_path = output_dir / "missing_files.txt"
-        missing_path.write_text("\n".join(sorted(missing_files)) + "\n", encoding="utf-8")
-        print(f"⚠ Missing files written to {missing_path}")
+    # Refuse to overwrite anything not explicitly owned by the previous run.
+    for name, *_ in planned:
+        target = output_dir / name
+        if target.parent.is_symlink():
+            raise RuntimeError(f"Refusing symlink output directory: {target.parent}")
+        if target.is_symlink() or (target.exists() and name not in previous):
+            raise FileExistsError(f"Refusing to overwrite user file: {target}")
+    for name in previous:
+        target = output_dir / name
+        if target.exists():
+            target.unlink()
+    output_dir.mkdir(parents=True, exist_ok=True)
+    generated = {}
+    for name, row, record, document_id, text, label, factor in planned:
+        target = output_dir / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        write_md_example(target, filename=record["filename"],
+                         filepath=record["filepath"], document_id=document_id,
+                         score=float(row[factor]), label=label, features=features.get(label, []), raw_text=text)
+        generated[name] = file_hash(target)
+    manifest_path.write_text(json.dumps(generated, indent=2) + "\n", encoding="utf-8")
+    for issue in sorted(issues):
+        print(f"Warning: {issue}")
 
 
 if __name__ == "__main__":

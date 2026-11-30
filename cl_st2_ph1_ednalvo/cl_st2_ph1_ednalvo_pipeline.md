@@ -35,7 +35,7 @@ The compiler inventories the sources afresh using the inventory functions and ap
 
 The review notes say to exclude `45187 (0427-003).txt` as a technical duplicate of `39612 (0486-029).txt`, but their inventory SHA-256 hashes differ. Retain the reviewed exclusion while recording the discrepancy for further review; do not describe the files as byte-identical. Keep the mapping from opaque IDs to source paths and candidate identifiers restricted, along with identifying manifests. Opaque IDs do not remove personal information from the texts; confirm permissions and privacy safeguards before sharing or downstream processing.
 
-The SAS adaptation has not yet been executed in SAS OnDemand; later example-extraction commands are inherited and not yet adapted.
+The SAS adaptation and downstream example extraction still require validation against this phase's SAS results.
 
 ## 2. Tag compositions with the GELC LLM Tagger
 
@@ -158,48 +158,15 @@ Boxplots summarise factor-score distributions across the corpus; they are descri
 
 ## 5. Generate Markdown example extracts
 
-**Not adapted for this phase:** the following command and output belong to the previous study and use subcorpus-based selection. Do not run it for this corpus until adapted.
+After retrieving and checking this phase's SAS scores and loadtable, place them in `sas/output_cl_st2_ph1_ednalvo/` as `cl_st2_ph1_ednalvo_scores_only.csv` and `loadtable_for_interpretation.csv`. From the phase directory, with `pandas` installed:
 
-```shell script
-python examples_md.py
+```shell
+python examples_md.py --examples-per-pole 20
 ```
 
-Output: `examples_md/`
+Use `--scores-file`, `--loadtable-file`, `--reviewed-file`, `--corpus-dir` or `--output-dir` to override paths. Examples in `examples_md/` are ranked across the whole corpus: descending scores for the positive pole and ascending for the negative pole. Zero scores are skipped, but a score need not have the pole's sign. Primary loading features are shown by default; `--include-secondary-loadings` includes secondary ones. Text comes from the working corpus; original filename and repository-relative filepath come from the reviewed manifest, with the working document ID retained. Treat outputs as restricted because they contain texts and identifying filenames.
 
-```shell script
-(my_env) eyamrog@eyamrog-Vivobook-16:~/PycharmProjects/cl_st1_ednalvo/cl_st1_ph3_ednalvo$ python examples_md.py
-Project: cl_st1_ph3_ednalvo
-Scores file: sas/output_cl_st1_ph3_ednalvo/cl_st1_ph3_ednalvo_scores_only.csv
-Corpus dir: corpus/01_composicoes
-Loadtable: sas/output_cl_st1_ph3_ednalvo/loadtable_for_interpretation.csv
-Detected 4 factors: f1, f2, f3, f4.
-
-→ f1_pos: selecting by subcorpus means (ranked: menores_notas, maiores_notas, menores_notas_gpt, menores_notas_gemini)
-  ✓ Wrote 50 examples for f1_pos
-
-→ f1_neg: selecting by subcorpus means (ranked: menores_notas_gemini, menores_notas_gpt, maiores_notas, menores_notas)
-  ✓ Wrote 50 examples for f1_neg
-
-→ f2_pos: selecting by subcorpus means (ranked: menores_notas, maiores_notas, menores_notas_gemini, menores_notas_gpt)
-  ✓ Wrote 50 examples for f2_pos
-
-→ f2_neg: selecting by subcorpus means (ranked: menores_notas_gpt, menores_notas_gemini, maiores_notas, menores_notas)
-  ✓ Wrote 50 examples for f2_neg
-
-→ f3_pos: selecting by subcorpus means (ranked: menores_notas_gpt, menores_notas, maiores_notas, menores_notas_gemini)
-  ✓ Wrote 50 examples for f3_pos
-
-→ f3_neg: selecting by subcorpus means (ranked: menores_notas_gemini, maiores_notas, menores_notas, menores_notas_gpt)
-  ✓ Wrote 50 examples for f3_neg
-
-→ f4_pos: selecting by subcorpus means (ranked: maiores_notas, menores_notas, menores_notas_gpt, menores_notas_gemini)
-  ✓ Wrote 50 examples for f4_pos
-
-→ f4_neg: selecting by subcorpus means (ranked: menores_notas_gemini, menores_notas_gpt, menores_notas, maiores_notas)
-  ✓ Wrote 50 examples for f4_neg
-
-(my_env) eyamrog@eyamrog-Vivobook-16:~/PycharmProjects/cl_st1_ednalvo/cl_st1_ph3_ednalvo$ 
-```
+Review warnings about invalid scores, missing or ambiguous mappings and missing texts; selection can yield fewer than the quota. Only candidates examined before a quota is filled are checked for mapping and text issues. A generated-file manifest protects edited or untracked files from overwriting; use a fresh output directory if there are conflicting existing files. Inspect the examples and factor solution before interpretation.
 
 ## 6. Group comparisons
 

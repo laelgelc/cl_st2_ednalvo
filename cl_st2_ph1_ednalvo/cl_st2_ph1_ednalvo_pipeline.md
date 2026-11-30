@@ -35,7 +35,7 @@ The compiler inventories the sources afresh using the inventory functions and ap
 
 The review notes say to exclude `45187 (0427-003).txt` as a technical duplicate of `39612 (0486-029).txt`, but their inventory SHA-256 hashes differ. Retain the reviewed exclusion while recording the discrepancy for further review; do not describe the files as byte-identical. Keep the mapping from opaque IDs to source paths and candidate identifiers restricted, along with identifying manifests. Opaque IDs do not remove personal information from the texts; confirm permissions and privacy safeguards before sharing or downstream processing.
 
-The commands after annotation are inherited examples, not yet validated for this corpus.
+The SAS adaptation has not yet been executed in SAS OnDemand; later example-extraction commands are inherited and not yet adapted.
 
 ## 2. Tag compositions with the GELC LLM Tagger
 
@@ -148,7 +148,17 @@ The current run produced 3,806 rows and 253 feature columns, with no zero denomi
 
 ## 4. Run SAS
 
+Run `sas/cl_st1_ph3_ednalvo.sas` in SAS OnDemand for Academics after confirming permission to upload the data. In its setup section, set `sasusername` and, if needed, `whereisit`, `myfolder`, `input_dir`, `input_file` and `zip_dir`. Create the input, output and ZIP directories in the SAS workspace, and upload `sas/composicoes_admissao_gpt_normalizado.tsv` into the configured input directory. Keep the input and ZIP directories outside the output directory.
+
+**The inherited ZIP block deletes top-level files in the output directory after archiving.** Use a dedicated output directory containing no files you need to preserve, and download and inspect the ZIP and SAS log. Do not treat archive creation as verified until checked. Existing outputs from the previous project are not phase results.
+
+The adapted script expects `filename`, `wcount` and 253 feature columns, without `subcorpus`. Confirm in SAS that 3,806 records and unique, full 72-character filenames were imported and that the matrix values align with the headers. Check the log, factorability, retained variables, loadings, correlations, scores and plots before interpretation. The script retains the outlier bypass and hard-coded nine-factor selection; extraction is currently set to nine to match it, not because nine has been validated as optimal. Changing the factor count requires revising the selection logic. Review unknown tags, annotation quality and the scoring method before relying on results.
+
+Boxplots summarise factor-score distributions across the corpus; they are descriptive and not a substitute for group tests. SAS execution and the resulting model remain unverified.
+
 ## 5. Generate Markdown example extracts
+
+**Not adapted for this phase:** the following command and output belong to the previous study and use subcorpus-based selection. Do not run it for this corpus until adapted.
 
 ```shell script
 python examples_md.py
@@ -191,10 +201,6 @@ Detected 4 factors: f1, f2, f3, f4.
 (my_env) eyamrog@eyamrog-Vivobook-16:~/PycharmProjects/cl_st1_ednalvo/cl_st1_ph3_ednalvo$ 
 ```
 
-## 6. Generate Markdown ANOVA table
+## 6. Group comparisons
 
-```shell script
-python anova_table_md.py
-```
-
-Output: `anova_table_md/`
+No group ANOVA is planned for the current single corpus without defined groups. Factor-score boxplots describe variation; they do not test group differences. If suitable group metadata become available later, specify comparisons and assumptions separately.

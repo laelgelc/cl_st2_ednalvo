@@ -34,5 +34,5 @@ The reusable `run_python_ec2.sh` accepts a workload after `--` and reads the adj
 
 ### Next stages
 
-The traditional multi-dimensional analysis, including the SAS OnDemand workflow, is inherited from a previous study and still needs adaptation and validation for this corpus. In particular, the inherited SAS import expects a subcorpus column that the new matrix does not have. Its `$150` filename field is long enough for the 72-character working filenames, but import and identifier uniqueness must be verified in SAS. Previous SAS outputs are not results of this phase.
+The SAS script has been adapted for the single-corpus matrix and descriptive factor-score boxplots, but has not yet been run in SAS OnDemand. Verify the import, identifiers, factor solution and scoring before interpretation; nine factors are an unvalidated starting setting tied to the preserved selection logic. The pipeline documents workspace configuration and the ZIP block's deletion of top-level output files. Previous SAS outputs are not results of this phase, and example extraction still needs adaptation.
 

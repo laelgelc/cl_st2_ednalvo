@@ -7,13 +7,11 @@
    ========================================================================== */
 
 %let project = cl_st2_ph1_ednalvo ;
-/* Configure these existing SAS OnDemand directories before running.
-   Upload the TSV to input_dir; &whereisit/&myfolder is cleaned after ZIP.
-   Keep input_dir and zip_dir outside that output directory. */
+/* Upload the TSV to &whereisit/&myfolder; the ZIP cleanup deletes it
+   along with top-level result files. Keep zip_dir outside that directory. */
 %let sasusername = YOUR_SAS_USERNAME ;
 %let whereisit = /home/&sasusername ;
 %let myfolder = &project ;
-%let input_dir = &whereisit/input ;
 %let input_file = composicoes_admissao_gpt_normalizado.tsv ;
 %let zip_dir = &whereisit/zip ;
 
@@ -58,7 +56,7 @@ options validvarname=any;
 DATA &dataset ;
     LENGTH filename $150;
 
-    INFILE "&input_dir/&infile"
+    INFILE "&whereisit/&myfolder/&infile"
         DLM='09'x
         DSD
         FIRSTOBS=2
@@ -1518,8 +1516,11 @@ run;
 
 data filelist;
   length root dname $ 2048 filename $ 256 dir level 8;
+  input root;
   retain filename dname ' ' level 0 dir 1;
-  root="&whereisit/&myfolder";
+cards4;
+/home/u63529080/cl_st2_ph1_ednalvo
+;;;;
 run;
 
 data filelist;

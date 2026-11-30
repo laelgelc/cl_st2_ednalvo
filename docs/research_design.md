@@ -4,7 +4,7 @@
 
 This corpus-linguistic project investigates the **university admission composition** register through compositions written by candidates in the admission process of Universidade do Estado do Pará (UEPA), Brazil. The project is organised in phases. This document describes the initial exploratory phase; later phases can be added as separate sections without assuming their research questions or methods in advance.
 
-The first phase, **Preliminary Corpus Compilation and Traditional Multi-Dimensional Analysis (TMDA)**, will compile and examine an initial corpus and use its findings to inform subsequent research. Its findings will be exploratory and limited to the material actually included; they will not automatically represent all UEPA candidates, admission years, or Brazilian admission writing.
+The first phase, **Preliminary Corpus Compilation and Traditional Multi-Dimensional Analysis (TMDA)**, compiled and examined an initial corpus to inform subsequent research. Its findings are exploratory and limited to the material included; they do not automatically represent all UEPA candidates, admission years, or Brazilian admission writing.
 
 ## Phase 1: Preliminary Corpus Compilation and Traditional Multi-Dimensional Analysis
 
@@ -12,11 +12,11 @@ The first phase, **Preliminary Corpus Compilation and Traditional Multi-Dimensio
 
 The phase aims to establish a documented, usable preliminary corpus and investigate patterns of co-occurring linguistic features within it. It will assess both the linguistic variation observable in the compositions and the suitability of the data and methods for future phases.
 
-Working questions, to be refined as the corpus and metadata become clearer, are:
+The phase's guiding questions are:
 
 1. What is the composition and coverage of the available corpus, and what limitations affect its use?
 2. Which linguistic features co-occur across these compositions, and what interpretable dimensions of variation might they suggest?
-3. How do compositions vary along those dimensions? If suitable metadata are available, do exploratory patterns differ across meaningful groups?
+3. How do compositions vary along those dimensions across the single corpus?
 4. What corpus, annotation, and analytical decisions should be revisited before later phases?
 
 ### Corpus and compilation
@@ -31,24 +31,24 @@ The command `python compilar_composicoes.py`, run from `cl_st2_ph1_ednalvo/`, in
 
 The review notes exclude `45187 (0427-003).txt` as a technical duplicate of `39612 (0486-029).txt`, but their inventory SHA-256 hashes differ. Preserve the exclusion decision and record this discrepancy; do not claim byte-identical duplication without further review. Opaque IDs do not anonymise composition content: restrict access to texts and identifying manifests and mapping, and resolve permissions and privacy safeguards before downstream processing.
 
-### Proposed workflow
+### Completed workflow and decisions
 
-The [phase pipeline](../cl_st2_ph1_ednalvo/cl_st2_ph1_ednalvo_pipeline.md) documents compilation, annotation, the single-corpus matrix and SAS setup. The adapted SAS analysis has not yet been run or validated; later example extraction remains inherited. Previous outputs must not be assumed to apply to this phase.
+Phase 1 is complete as reported by the researcher. The [phase pipeline](../cl_st2_ph1_ednalvo/cl_st2_ph1_ednalvo_pipeline.md) documents the procedures and commands; SAS outputs and Markdown examples are present. Completion of the workflow does not itself establish annotation accuracy or validate the factor solution. Previous-project outputs must not be treated as phase results.
 
 1. **Compile and describe the corpus.** Apply the documented selection and preparation rules; verify the manifest against the working texts and report the resulting corpus composition.
-2. **Annotate linguistic features.** Use the adapted GELC LLM tagging workflow with `gpt-6.2-sol` as the preferred model and `gemini-4-neon` as an alternative; GPT requests omit temperature. Provider compatibility and annotation quality still require live validation. Pilot on a documented sample before full processing; compare annotations with a manually checked reference, examine errors and coverage by feature, and record model, prompt, tagset, settings and versions. Resolve data-sharing permissions before sending text to an external model. Record failed cases and corrections; nonempty output alone does not establish annotation validity.
+2. **Annotate linguistic features.** The production run used `gpt-6.2-sol` without temperature; `gemini-4-neon` remains an alternative to assess before use. The manifest reports 3,806 successful outputs, with no failures or skips. A 40-document review found text-preservation differences, including an omitted original-form note; systematic accuracy and completeness assessment against a manual reference remains outstanding. Empty braces indicate uncertain functional classification; `{FO:...}` notes record original forms from prior LLM-based orthographic correction. Nonempty output alone does not establish annotation validity.
    For EC2 production, the pipeline describes a reusable launcher and a current-run manifest completion check. Automated stopping and notification do not replace independent verification of instance state, storage durability or annotation quality.
 3. **Construct the document-feature matrix.** Calculate counts and normalised feature frequencies per composition using a documented tokenisation and denominator, retaining word counts and document IDs. Check annotation parsing, missing values, zeros, duplicate IDs and consistency between files, tagset and matrix. Assess the influence of short texts and sparse features.
    The inherited counting method uses numeric brace groups as its denominator, not whitespace words, and counts explicit tag occurrences per 1,000 groups. Empty braces and original-form `{FO:...}` notes are not numeric features; commentary is not separated automatically, and numeric brace groups within it would count. The current 3,806-row GPT matrix has two unknown codes (`45.1` and `1067`) requiring review; unknown codes are excluded from feature columns but their numeric groups remain in the denominator. Annotation quality and text preservation remain to be assessed before interpretation.
 4. **Conduct exploratory TMDA.** Execute the adapted [`cl_st2_ph1_ednalvo.sas`](../cl_st2_ph1_ednalvo/sas/cl_st2_ph1_ednalvo.sas) externally in SAS OnDemand for Academics. Inspect distributions, correlations and factorability; document feature exclusions, extraction choices, retention criteria, rotation, loadings and diagnostics. Assess the number of factors using evidence such as the scree plot, model diagnostics and interpretability. Investigate instability, sparse variables, singularity and problematic solutions before interpreting them.
 5. **Interpret and inspect dimensions.** Examine positive and negative loadings and representative compositions or extracts at each pole in context. The example extractor ranks the whole corpus by factor score, descending for the positive pole and ascending for the negative pole, skips zero scores and selects up to 20 per pole by default. It does not require the score to match the pole's sign. Texts come from the working corpus; original filenames and repository-relative paths are mapped through the reviewed manifest alongside working IDs. These examples contain identifying information and must be treated as restricted. Record how factor scores and example selection are calculated, review outliers rather than automatically discarding them, and relate the quantitative patterns to linguistic functions without equating a statistical factor with a confirmed communicative function.
-6. **Summarise and assess implications.** Report the corpus, annotation quality, feature selection, factor solution, scores, diagnostics, examples, limitations and decisions. If reliable metadata and an appropriate design permit group comparisons, specify groups and assumptions first; interpret any ANOVA or other comparisons as exploratory, not causal. Generate tables and visualisations only when relevant to the actual corpus and research questions.
+6. **Summarise and assess implications.** The outputs support exploratory interpretation subject to the limitations below. No group comparisons or ANOVAs were undertaken for this single corpus; boxplots describe factor-score distributions rather than test group differences.
 
 ### Statistical starting points and safeguards
 
 The inherited SAS workflow uses principal extraction, promax rotation and the rotated `PATTERN` matrix for interpretation, excludes word count and aggregate variables `v900`–`v919` from factor extraction, removes zero-variance variables, and filters low-communality variables. These are starting points to review, not fixed requirements for this corpus. In particular, avoid mechanically including both aggregate features and their components, since overlap can introduce redundant covariance. Document any exclusions and thresholds, and check that scoring uses the features retained in the final model. Promax is oblique, so inspect factor correlations as well as the rotated pattern. Verify the scoring method independently rather than treating pattern loadings as automatically equivalent to factor-score coefficients.
 
-The adapted script specifies nine factors to match the preserved hard-coded nine-factor selection logic, a `.3` loading threshold and a `.15` communality cutoff. Nine is an unvalidated starting setting, not a retention decision: changing it requires adapting the selection logic. The outlier bypass remains active, and corpus-wide boxplots describe scores without group ANOVAs. Justify and validate the settings and scoring for these data. The previous study's [revision report](../cl_st2_ph1_ednalvo/docs/sas_script_revision_report.md), [promax discussion](../cl_st2_ph1_ednalvo/docs/promax_rotated_factor_analysis_discussion.md), and [summary-variable discussion](../cl_st2_ph1_ednalvo/docs/summary_variables_overlap_discussion.md) are contextual AI-assisted reports, not validation of the new analysis. Existing files under `cl_st2_ph1_ednalvo/sas/output_cl_st1_ph3_ednalvo/` are previous-project results, not results of this phase.
+The current script and the copy with the phase outputs specify four extracted factors, a `.3` loading threshold and a `.15` communality cutoff; the scores file contains `f1`–`f4`. The loading-selection block still contains logic hard-coded for nine factors, so its compatibility with the four-factor run and the rationale for factor retention require review; the presence of output does not establish model validity. The outlier bypass remains active, and corpus-wide boxplots describe scores without group ANOVAs. Review scoring and diagnostics before relying on interpretations. The previous study's [revision report](../cl_st2_ph1_ednalvo/docs/sas_script_revision_report.md), [promax discussion](../cl_st2_ph1_ednalvo/docs/promax_rotated_factor_analysis_discussion.md), and [summary-variable discussion](../cl_st2_ph1_ednalvo/docs/summary_variables_overlap_discussion.md) are contextual AI-assisted reports, not validation of this analysis. Existing files under `cl_st2_ph1_ednalvo/sas/output_cl_st1_ph3_ednalvo/` are previous-project results.
 
 ### Reproducibility, portability and ethics
 
@@ -56,24 +56,24 @@ Programs and documentation should use paths relative to the repository root or t
 
 Confirm permission to use the compositions and applicable ethics and data-protection requirements before processing or publication. Determine whether the texts or metadata contain personal identifiers, how they will be de-identified, who may access them, and whether external model providers, EC2 and SAS may receive them. Store sensitive mappings and credentials securely; publish extracts only where authorised and with identifying information protected.
 
-### Expected outputs and transition
+### Outputs and transition
 
 - A documented preliminary working corpus and manifest, with corpus description and selection decisions.
-- Validated annotation materials, quality assessment and annotated texts, subject to access restrictions.
+- Annotated texts and run manifests, subject to access restrictions; systematic quality assessment remains outstanding.
 - A documented normalised document-feature matrix and adapted, portable processing workflow.
-- SAS inputs, logs and phase-specific outputs, including diagnostics, loadings, scores and appropriate summaries.
-- An exploratory interpretation of dimensions, illustrative excerpts where permitted, limitations and recommendations for subsequent phases.
+- Phase-specific SAS inputs and outputs, including loadings, scores and descriptive plots; Markdown examples for both poles of four factors are present.
+- Exploratory results and examples to inform later interpretation, subject to the limitations recorded here.
 
 Before proceeding to later phases, review corpus coverage, annotation quality, model adequacy and the stability and interpretability of findings. Record outstanding issues and decisions rather than presenting exploratory results as established generalisations.
 
-### Decisions requiring clarification
+### Outstanding questions and limitations
 
 - What years, admission prompts and candidate populations are represented, and what selection criteria and sampling frame should be used?
-- What metadata are available and reliable, including scores or groups, and are group comparisons intended?
+- What additional metadata are available and reliable? Any future group comparison requires a separately specified design.
 - What permissions, ethics approvals, privacy safeguards and external-processing restrictions apply?
-- What transcription conventions, duplicate/version rules and treatment of very short or incomplete texts are appropriate?
-- Which annotation model and tagset version will be used, and what manual validation sample and quality criteria are feasible?
-- What factor-retention, loading, scoring and robustness procedures should be agreed for this corpus?
+- Are the recorded transcription and version decisions, including the `45187` discrepancy, adequate, and how should very short or incomplete texts be treated in future work?
+- What manual annotation validation sample and quality criteria are feasible, and how should unknown tags `45.1` and `1067` be resolved?
+- What evidence supports four-factor retention, and is the preserved nine-factor selection logic compatible with it? How robust are the scoring and interpretation?
 
 ## Future phases
 

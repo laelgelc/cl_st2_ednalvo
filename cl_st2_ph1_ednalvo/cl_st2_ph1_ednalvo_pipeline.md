@@ -167,7 +167,3 @@ python examples_md.py --examples-per-pole 20
 Use `--scores-file`, `--loadtable-file`, `--reviewed-file`, `--corpus-dir` or `--output-dir` to override paths. Examples in `examples_md/` are ranked across the whole corpus: descending scores for the positive pole and ascending for the negative pole. Zero scores are skipped, but a score need not have the pole's sign. Primary loading features are shown by default; `--include-secondary-loadings` includes secondary ones. Text comes from the working corpus; original filename and repository-relative filepath come from the reviewed manifest, with the working document ID retained. Treat outputs as restricted because they contain texts and identifying filenames.
 
 Review warnings about invalid scores, missing or ambiguous mappings and missing texts; selection can yield fewer than the quota. Only candidates examined before a quota is filled are checked for mapping and text issues. A generated-file manifest protects edited or untracked files from overwriting; use a fresh output directory if there are conflicting existing files. Inspect the examples and factor solution before interpretation.
-
-## 6. Group comparisons
-
-No group ANOVA is planned for the current single corpus without defined groups. Factor-score boxplots describe variation; they do not test group differences. If suitable group metadata become available later, specify comparisons and assumptions separately.

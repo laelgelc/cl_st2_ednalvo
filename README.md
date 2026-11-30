@@ -32,7 +32,11 @@ The pipeline describes the existing Tmuxinator workflow and commands both with a
 
 The reusable `run_python_ec2.sh` accepts a workload after `--` and reads the adjacent `run_python_ec2.conf` by default. Configuration can specify Conda, SNS, a pre-run validator and the failure shutdown policy; command-line settings override it. By default the launcher attempts to stop the instance on success or failure, after attempting notification if SNS is configured. Check the pipeline for prerequisites, dry-run instructions and exceptions, and independently verify the instance state and durable storage. Keep credentials outside the configuration and repository.
 
-### Next stages
+### SAS analysis and examples
 
-The SAS script has been adapted for the single-corpus matrix and descriptive factor-score boxplots, but has not yet been run in SAS OnDemand. Verify the import, identifiers, factor solution and scoring before interpretation; nine factors are an unvalidated starting setting tied to the preserved selection logic. The pipeline documents workspace configuration and the ZIP block's deletion of top-level output files. Previous SAS outputs are not results of this phase, and example extraction still needs adaptation.
+Phase 1 is complete as reported by the researcher. Phase-specific SAS outputs are in `cl_st2_ph1_ednalvo/sas/output_cl_st2_ph1_ednalvo/`, including four factor-score columns and corpus-wide boxplots. No group ANOVA was conducted. The pipeline documents workspace configuration and the ZIP block's deletion of top-level output files; previous-project SAS outputs are not phase results.
+
+`examples_md.py` produces whole-corpus examples in `cl_st2_ph1_ednalvo/examples_md/`, up to 20 per factor pole by default, with original filenames and paths mapped through the reviewed manifest. These examples contain compositions and identifying metadata and must be restricted.
+
+The current SAS script specifies four factors but retains loading-selection logic hard-coded for nine; compatibility, retention rationale and scoring need review before relying on the solution. Annotation quality, the unknown tags and the other limitations in the [research design](docs/research_design.md) also remain relevant to interpretation and future phases. Workflow completion is not validation of these results.
 
